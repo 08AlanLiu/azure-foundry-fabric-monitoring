@@ -1,0 +1,1397 @@
+{
+  "$schema": "https://pbiadx.powerbi.com/static/d/schema/89/dashboard.json",
+  "title": "Foundry Usage & Cost Monitoring",
+  "schema_version": 89,
+  "flavor": "RTDashboard_Regular",
+  "tiles": [
+    {
+      "id": "b0549786-fbc6-4308-b6fa-aaa957139675",
+      "title": "用量總覽",
+      "pageId": "ea633937-fbe6-4c31-96c2-b3f9481d2f49",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 3
+      },
+      "visualType": "markdownCard",
+      "markdownText": "# Foundry AI · 用量與費用\nTenant、Subscription、Model 多選 ｜ UTC+8 ｜ 手動刷新\n\n資料來源：FoundryMonitoring · Azure Monitor Metrics + 已發布 Azure Retail Prices。費用僅顯示已估價部分，不代表帳單總額。",
+      "hideTitle": true,
+      "visualOptions": {}
+    },
+    {
+      "id": "b3209d30-6881-4234-b414-d62e6084d4b0",
+      "title": "總 Token",
+      "pageId": "ea633937-fbe6-4c31-96c2-b3f9481d2f49",
+      "layout": {
+        "x": 0,
+        "y": 3,
+        "width": 6,
+        "height": 4
+      },
+      "visualType": "card",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "f77087e1-2795-47b8-9226-6e06518543a4"
+      },
+      "visualOptions": {
+        "multiStat__valueColumn": "Value",
+        "multiStat__labelColumn": "Status",
+        "multiStat__textSize": "large",
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        }
+      }
+    },
+    {
+      "id": "cc1622f9-9ffa-4a39-97f3-0c6e8609b100",
+      "title": "Input Token",
+      "pageId": "ea633937-fbe6-4c31-96c2-b3f9481d2f49",
+      "layout": {
+        "x": 6,
+        "y": 3,
+        "width": 6,
+        "height": 4
+      },
+      "visualType": "card",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "d41cd95b-1191-4694-80c7-15e92611ec7d"
+      },
+      "visualOptions": {
+        "multiStat__valueColumn": "Value",
+        "multiStat__labelColumn": "Status",
+        "multiStat__textSize": "large",
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        }
+      }
+    },
+    {
+      "id": "8494e9d5-eee2-49ee-b3da-4cb497724704",
+      "title": "Output Token",
+      "pageId": "ea633937-fbe6-4c31-96c2-b3f9481d2f49",
+      "layout": {
+        "x": 12,
+        "y": 3,
+        "width": 6,
+        "height": 4
+      },
+      "visualType": "card",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "33bf8ea6-81a8-4188-a58e-059a87519d01"
+      },
+      "visualOptions": {
+        "multiStat__valueColumn": "Value",
+        "multiStat__labelColumn": "Status",
+        "multiStat__textSize": "large",
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        }
+      }
+    },
+    {
+      "id": "b8fafe8e-50fb-446e-a27c-8d8d001cdc76",
+      "title": "已知估算費用 · USD",
+      "pageId": "ea633937-fbe6-4c31-96c2-b3f9481d2f49",
+      "layout": {
+        "x": 18,
+        "y": 3,
+        "width": 6,
+        "height": 4
+      },
+      "visualType": "card",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "b7219217-0015-4c9c-9ef1-7fe3c765068c"
+      },
+      "visualOptions": {
+        "multiStat__valueColumn": "Value",
+        "multiStat__labelColumn": "Status",
+        "multiStat__textSize": "large",
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        }
+      }
+    },
+    {
+      "id": "2eab1e1e-526c-4ff7-a457-9aa97c017bc1",
+      "title": "每日用量 · 輸入與輸出",
+      "pageId": "ea633937-fbe6-4c31-96c2-b3f9481d2f49",
+      "layout": {
+        "x": 0,
+        "y": 7,
+        "width": 14,
+        "height": 7
+      },
+      "visualType": "stackedcolumn",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "296c1830-32b3-4a0b-89b4-7dbd7b2985f1"
+      },
+      "visualOptions": {
+        "xColumn": "日期（北京）",
+        "yColumns": [
+          "Input Token",
+          "Output Token"
+        ],
+        "seriesColumns": [],
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "yAxisMinimumValue": 0,
+        "xColumnTitle": "日期（北京）",
+        "yColumnTitle": "Token",
+        "seriesColors": {
+          "Input Token": "rgba(45,108,223,1)",
+          "Output Token": "rgba(0,137,123,1)"
+        },
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 100
+        }
+      }
+    },
+    {
+      "id": "8f307700-76ec-488a-8022-0ab36c616983",
+      "title": "模型用量排行 · Top 10",
+      "pageId": "ea633937-fbe6-4c31-96c2-b3f9481d2f49",
+      "layout": {
+        "x": 14,
+        "y": 7,
+        "width": 10,
+        "height": 7
+      },
+      "visualType": "bar",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "5a6557c2-0d30-4c6a-a06b-c49c387fc090"
+      },
+      "visualOptions": {
+        "xColumn": "模型",
+        "yColumns": [
+          "Token"
+        ],
+        "seriesColumns": [],
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "yAxisMinimumValue": 0,
+        "xColumnTitle": "模型",
+        "yColumnTitle": "Token",
+        "seriesColors": {
+          "Token": "rgba(0,137,123,1)"
+        },
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 100
+        }
+      }
+    },
+    {
+      "id": "05c1b15f-552d-43f4-92af-816be0ad0ae5",
+      "title": "訂閱 × 模型 · 用量與費用",
+      "pageId": "ea633937-fbe6-4c31-96c2-b3f9481d2f49",
+      "layout": {
+        "x": 0,
+        "y": 14,
+        "width": 24,
+        "height": 9
+      },
+      "visualType": "table",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "88db8d28-8776-4a3a-b1a2-84687d89d8f9"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": false,
+        "table__enableRenderLinks": false,
+        "colorRules": [
+          {
+            "id": "fa55ac3e-2daa-4348-a2b7-6a71841fb621",
+            "ruleName": "總 Token 用量強度",
+            "applyTo": "cells",
+            "ruleType": "colorByValue",
+            "column": "總 Token",
+            "themeName": "blue",
+            "minValue": "0",
+            "maxValue": null,
+            "reverseTheme": false,
+            "visualType": "table"
+          }
+        ],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 1000
+        }
+      }
+    },
+    {
+      "id": "fb13463c-95a4-4a6c-8b0e-a5704d8c5a03",
+      "title": "資料口徑",
+      "pageId": "ea633937-fbe6-4c31-96c2-b3f9481d2f49",
+      "layout": {
+        "x": 0,
+        "y": 31,
+        "width": 24,
+        "height": 3
+      },
+      "visualType": "markdownCard",
+      "markdownText": "**費用與用量分開顯示。** Native Estimated Cost 優先；已核准且符合條件的 Meter 才能備援估算。未定價用量保留，不以零元代替。候選價格不是已核准價格。",
+      "hideTitle": true,
+      "visualOptions": {}
+    },
+    {
+      "id": "bc0a8014-316c-4c7b-abfd-1e7db5995962",
+      "title": "比較總覽",
+      "pageId": "aa38f24e-0626-456e-aced-c5bb13c2f765",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 3
+      },
+      "visualType": "markdownCard",
+      "markdownText": "# 用量變化 · 比較相同長度時段\n北京時間 UTC+8 ｜ 最近七個完整日 vs 前七日 ｜ 今日／本小時截至刷新時刻，對比前期相同進度。\n本頁沿用 Tenant、Subscription、Model 篩選，不使用明細頁日期範圍。",
+      "hideTitle": true,
+      "visualOptions": {}
+    },
+    {
+      "id": "5192106c-eaeb-43fa-ac1c-341b17a08967",
+      "title": "近七日變化 · %",
+      "pageId": "aa38f24e-0626-456e-aced-c5bb13c2f765",
+      "layout": {
+        "x": 0,
+        "y": 3,
+        "width": 8,
+        "height": 4
+      },
+      "visualType": "card",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "5b9bf416-cf5c-47cc-9034-ef560d6ecbf6"
+      },
+      "visualOptions": {
+        "multiStat__valueColumn": "Value",
+        "multiStat__labelColumn": "Status",
+        "multiStat__textSize": "large",
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        }
+      }
+    },
+    {
+      "id": "1cab0519-9a62-4703-9380-efc9cb211013",
+      "title": "較昨日同期 · %",
+      "pageId": "aa38f24e-0626-456e-aced-c5bb13c2f765",
+      "layout": {
+        "x": 8,
+        "y": 3,
+        "width": 8,
+        "height": 4
+      },
+      "visualType": "card",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "ed86123a-5bca-4a3b-a202-f40999c0d328"
+      },
+      "visualOptions": {
+        "multiStat__valueColumn": "Value",
+        "multiStat__labelColumn": "Status",
+        "multiStat__textSize": "large",
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        }
+      }
+    },
+    {
+      "id": "61ecd32d-6482-4cca-a186-e31a322e8aa2",
+      "title": "較上小時同期 · %",
+      "pageId": "aa38f24e-0626-456e-aced-c5bb13c2f765",
+      "layout": {
+        "x": 16,
+        "y": 3,
+        "width": 8,
+        "height": 4
+      },
+      "visualType": "card",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "86549fba-f4ec-4511-bef0-60c7300b2060"
+      },
+      "visualOptions": {
+        "multiStat__valueColumn": "Value",
+        "multiStat__labelColumn": "Status",
+        "multiStat__textSize": "large",
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10
+        }
+      }
+    },
+    {
+      "id": "9561c79b-6aa0-44af-8721-47c5da1b417d",
+      "title": "七天用量對比 · 前期平移七天對齊",
+      "pageId": "aa38f24e-0626-456e-aced-c5bb13c2f765",
+      "layout": {
+        "x": 0,
+        "y": 7,
+        "width": 14,
+        "height": 7
+      },
+      "visualType": "line",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "c67f7978-5fe1-4052-9be0-403a7c56ffe2"
+      },
+      "visualOptions": {
+        "xColumn": "日期（北京）",
+        "yColumns": [
+          "近七日",
+          "前七日"
+        ],
+        "seriesColumns": [],
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "yAxisMinimumValue": 0,
+        "xColumnTitle": "日期（北京）",
+        "yColumnTitle": "Token",
+        "seriesColors": {
+          "近七日": "rgba(0,137,123,1)",
+          "前七日": "rgba(122,81,194,1)"
+        },
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 100
+        }
+      }
+    },
+    {
+      "id": "170a0538-1fee-4ae8-9632-62be34b29877",
+      "title": "七天估算費用對比 · USD",
+      "pageId": "aa38f24e-0626-456e-aced-c5bb13c2f765",
+      "layout": {
+        "x": 14,
+        "y": 7,
+        "width": 10,
+        "height": 7
+      },
+      "visualType": "line",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "390d69cc-dc05-49da-920f-6b3e9909ed4f"
+      },
+      "visualOptions": {
+        "xColumn": "日期（北京）",
+        "yColumns": [
+          "近七日",
+          "前七日"
+        ],
+        "seriesColumns": [],
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "yAxisMinimumValue": 0,
+        "xColumnTitle": "日期（北京）",
+        "yColumnTitle": "USD",
+        "seriesColors": {
+          "近七日": "rgba(0,137,123,1)",
+          "前七日": "rgba(122,81,194,1)"
+        },
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 100
+        }
+      }
+    },
+    {
+      "id": "c4e295f3-43e8-4ea4-819a-d79283e0836b",
+      "title": "今日與昨日 · 小時趨勢",
+      "pageId": "aa38f24e-0626-456e-aced-c5bb13c2f765",
+      "layout": {
+        "x": 0,
+        "y": 14,
+        "width": 12,
+        "height": 7
+      },
+      "visualType": "column",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "6e57fd87-5cf3-4c6a-9b9f-2c96c4c6e75a"
+      },
+      "visualOptions": {
+        "xColumn": "北京時間",
+        "yColumns": [
+          "今日",
+          "昨日同期"
+        ],
+        "seriesColumns": [],
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "yAxisMinimumValue": 0,
+        "xColumnTitle": "北京時間",
+        "yColumnTitle": "Token",
+        "seriesColors": {
+          "今日": "rgba(45,108,223,1)",
+          "昨日同期": "rgba(134,145,162,1)"
+        },
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 100
+        }
+      }
+    },
+    {
+      "id": "9915e493-2396-42c1-a0eb-3a996af27377",
+      "title": "本小時與上小時 · 分鐘趨勢",
+      "pageId": "aa38f24e-0626-456e-aced-c5bb13c2f765",
+      "layout": {
+        "x": 12,
+        "y": 14,
+        "width": 12,
+        "height": 7
+      },
+      "visualType": "line",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "dbee3568-a492-440a-9698-541c11ca366e"
+      },
+      "visualOptions": {
+        "xColumn": "北京時間",
+        "yColumns": [
+          "本小時",
+          "上小時同期"
+        ],
+        "seriesColumns": [],
+        "hideLegend": false,
+        "legendLocation": "bottom",
+        "yAxisMinimumValue": 0,
+        "xColumnTitle": "北京時間",
+        "yColumnTitle": "Token",
+        "seriesColors": {
+          "本小時": "rgba(0,137,123,1)",
+          "上小時同期": "rgba(122,81,194,1)"
+        },
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 100
+        }
+      }
+    },
+    {
+      "id": "fafd6fee-9caf-4717-bc69-4f4050b358d7",
+      "title": "比較明細 · Token 與估算費用",
+      "pageId": "aa38f24e-0626-456e-aced-c5bb13c2f765",
+      "layout": {
+        "x": 0,
+        "y": 21,
+        "width": 24,
+        "height": 6
+      },
+      "visualType": "table",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "08e2f48b-ea02-4817-9e3c-dde38aae12f6"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": false,
+        "table__enableRenderLinks": false,
+        "colorRules": [
+          {
+            "id": "b82d4b2b-711e-4321-841a-087437786a02",
+            "ruleName": "增減 % 增加",
+            "applyTo": "cells",
+            "ruleType": "colorByCondition",
+            "chainingOperator": "and",
+            "colorStyle": "light",
+            "applyToColumn": "增減 %",
+            "conditions": [
+              {
+                "column": "增減 %",
+                "operator": ">",
+                "values": [
+                  "0"
+                ]
+              }
+            ],
+            "color": "red",
+            "tag": "",
+            "icon": "arrowUp",
+            "hideText": false,
+            "visualType": "table"
+          },
+          {
+            "id": "02f58407-c3b0-4ede-ba17-529ee61a2b06",
+            "ruleName": "增減 %減少",
+            "applyTo": "cells",
+            "ruleType": "colorByCondition",
+            "chainingOperator": "and",
+            "colorStyle": "light",
+            "applyToColumn": "增減 %",
+            "conditions": [
+              {
+                "column": "增減 %",
+                "operator": "<",
+                "values": [
+                  "0"
+                ]
+              }
+            ],
+            "color": "green",
+            "tag": "",
+            "icon": "arrowDown",
+            "hideText": false,
+            "visualType": "table"
+          },
+          {
+            "id": "44263262-a080-403f-90f6-2832549e1188",
+            "ruleName": "費用增減 % 增加",
+            "applyTo": "cells",
+            "ruleType": "colorByCondition",
+            "chainingOperator": "and",
+            "colorStyle": "light",
+            "applyToColumn": "費用增減 %",
+            "conditions": [
+              {
+                "column": "費用增減 %",
+                "operator": ">",
+                "values": [
+                  "0"
+                ]
+              }
+            ],
+            "color": "red",
+            "tag": "",
+            "icon": "arrowUp",
+            "hideText": false,
+            "visualType": "table"
+          },
+          {
+            "id": "00c85ea0-873b-45e0-8f69-3aa98c8617e0",
+            "ruleName": "費用增減 %減少",
+            "applyTo": "cells",
+            "ruleType": "colorByCondition",
+            "chainingOperator": "and",
+            "colorStyle": "light",
+            "applyToColumn": "費用增減 %",
+            "conditions": [
+              {
+                "column": "費用增減 %",
+                "operator": "<",
+                "values": [
+                  "0"
+                ]
+              }
+            ],
+            "color": "green",
+            "tag": "",
+            "icon": "arrowDown",
+            "hideText": false,
+            "visualType": "table"
+          }
+        ],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 1000
+        }
+      }
+    },
+    {
+      "id": "c22e240b-37c8-4923-969f-bcf64a02497c",
+      "title": "比較說明",
+      "pageId": "aa38f24e-0626-456e-aced-c5bb13c2f765",
+      "layout": {
+        "x": 0,
+        "y": 27,
+        "width": 24,
+        "height": 2
+      },
+      "visualType": "markdownCard",
+      "markdownText": "**比較已收到的觀測資料。** 無紀錄或欄位不全時保留空白；前期為零時百分比留空。費用比較要求該期觀測列皆可估價，避免將不完整成本視為總額。",
+      "hideTitle": true,
+      "visualOptions": {}
+    },
+    {
+      "id": "cbe8cb70-99b1-400a-b65c-7a0fef0f10bd",
+      "title": "計價設定",
+      "pageId": "f2d30739-004f-47b1-bd21-707b93d39779",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 2
+      },
+      "visualType": "markdownCard",
+      "markdownText": "# 模型價格匹配狀態\nFoundryMonitoring ｜ Native Cost、已核准零售價、未定價用量",
+      "hideTitle": true,
+      "visualOptions": {}
+    },
+    {
+      "id": "d3921bcf-54d5-4a4d-8c27-022ba8c085dc",
+      "title": "配置方法",
+      "pageId": "f2d30739-004f-47b1-bd21-707b93d39779",
+      "layout": {
+        "x": 0,
+        "y": 2,
+        "width": 24,
+        "height": 5
+      },
+      "visualType": "markdownCard",
+      "markdownText": "### 匹配規則\n用量來源：FoundryUsageMinuteCostV1。候選 Meter 使用目前 Inventory 與已發布官方價格精確名稱候選匹配；未確認的版本、Context 或計價方式不會自動核准。",
+      "hideTitle": true,
+      "visualOptions": {}
+    },
+    {
+      "id": "ed2e429c-4b89-485e-a1fb-8bda66fde714",
+      "title": "目前選定範圍 · 資料狀態",
+      "pageId": "f2d30739-004f-47b1-bd21-707b93d39779",
+      "layout": {
+        "x": 0,
+        "y": 7,
+        "width": 24,
+        "height": 4
+      },
+      "visualType": "table",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "64ba9fbd-cfe8-4ed9-86c6-d78ba11567cd"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "table__enableRenderLinks": false,
+        "colorRules": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 1000
+        }
+      }
+    },
+    {
+      "id": "ba0c3a49-af1b-4a44-958a-dbaeca1de1f4",
+      "title": "目前用量 · 價格匹配與缺失",
+      "pageId": "f2d30739-004f-47b1-bd21-707b93d39779",
+      "layout": {
+        "x": 0,
+        "y": 11,
+        "width": 24,
+        "height": 7
+      },
+      "visualType": "table",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "16e61b72-a82f-43a6-8262-f5c0cd836600"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "table__enableRenderLinks": false,
+        "colorRules": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 1000
+        }
+      }
+    },
+    {
+      "id": "6f853490-45cf-43a8-bc6e-69302b330c99",
+      "title": "部署模型 · Meter 候選及匹配狀態",
+      "pageId": "f2d30739-004f-47b1-bd21-707b93d39779",
+      "layout": {
+        "x": 0,
+        "y": 18,
+        "width": 24,
+        "height": 6
+      },
+      "visualType": "table",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "9a663eb4-d591-4d94-aa04-12c18834a97a"
+      },
+      "visualOptions": {
+        "colorRulesDisabled": true,
+        "table__enableRenderLinks": false,
+        "colorRules": [],
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 1000
+        }
+      }
+    },
+    {
+      "id": "0993f3c2-535f-4e7d-8a6a-45110f684ebe",
+      "title": "部署說明",
+      "pageId": "f2d30739-004f-47b1-bd21-707b93d39779",
+      "layout": {
+        "x": 0,
+        "y": 24,
+        "width": 24,
+        "height": 5
+      },
+      "visualType": "markdownCard",
+      "markdownText": "### 部署及覆蓋率\n價格由 FoundryPricingRefreshHistory 的 Published 批次控制。未匹配、版本不明或缺少 Context／Cache／模態拆分的用量仍顯示。新客戶部署需重新綁定 Eventhouse。",
+      "hideTitle": true,
+      "visualOptions": {}
+    },
+    {
+      "id": "1f207f6d-2608-48ac-9708-4fd96dc46483",
+      "title": "價格目錄說明",
+      "pageId": "bfe4d47a-ff99-46ed-885a-dab091e92835",
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 24,
+        "height": 3
+      },
+      "visualType": "markdownCard",
+      "markdownText": "# Azure 模型價格表\n直接讀取 FoundryMonitoring 已發布 Retail Prices ｜ USD\n可篩選產品系列、原始 SKU、地區；保留原始計價單位和生效日。",
+      "hideTitle": true,
+      "visualOptions": {}
+    },
+    {
+      "id": "291e813e-f33b-42dd-8478-d6478730031e",
+      "title": "官方價格明細",
+      "pageId": "bfe4d47a-ff99-46ed-885a-dab091e92835",
+      "layout": {
+        "x": 0,
+        "y": 3,
+        "width": 24,
+        "height": 15
+      },
+      "visualType": "table",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "7e0289b7-53d7-4a65-8fdf-0c87c87b42cc"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": true,
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 10000
+        }
+      }
+    },
+    {
+      "id": "81c9db09-b22b-44bc-a011-685369264769",
+      "title": "範圍說明",
+      "pageId": "bfe4d47a-ff99-46ed-885a-dab091e92835",
+      "layout": {
+        "x": 0,
+        "y": 18,
+        "width": 24,
+        "height": 4
+      },
+      "visualType": "markdownCard",
+      "markdownText": "### 原始 Meter 與計價單位\n只有明確標為 Token 的 1K／1M Consumption Meter 才換算每百萬 Token；其他按原始單位展示。SKU 名稱不等同模型部署名稱。公開價不等於合約帳單。",
+      "hideTitle": true,
+      "visualOptions": {}
+    },
+    {
+      "id": "0e69a7a4-549c-46bb-8898-a5eac86575c6",
+      "title": "目前部署模型 · 候選單價及缺失",
+      "pageId": "ea633937-fbe6-4c31-96c2-b3f9481d2f49",
+      "layout": {
+        "x": 0,
+        "y": 23,
+        "width": 24,
+        "height": 8
+      },
+      "visualType": "table",
+      "queryRef": {
+        "kind": "query",
+        "queryId": "ddb013c4-08f6-4a6e-9057-50a947cfa4a7"
+      },
+      "visualOptions": {
+        "table__enableRenderLinks": false,
+        "selectedDataOnLoad": {
+          "all": true,
+          "limit": 1000
+        }
+      }
+    }
+  ],
+  "baseQueries": [],
+  "parameters": [
+    {
+      "kind": "string",
+      "id": "0f78aa50-c0d5-469a-9c0b-f9c00b7e7ffa",
+      "displayName": "Tenant",
+      "description": "",
+      "variableName": "_tenant",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Value",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "ed29fde0-6d0e-4d0f-9cf8-03edfbd1627e"
+        }
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "ea633937-fbe6-4c31-96c2-b3f9481d2f49",
+          "aa38f24e-0626-456e-aced-c5bb13c2f765",
+          "f2d30739-004f-47b1-bd21-707b93d39779"
+        ]
+      }
+    },
+    {
+      "kind": "string",
+      "id": "38a53418-d0ae-419f-9d9b-8d583d56e5c2",
+      "displayName": "Subscription",
+      "description": "",
+      "variableName": "_subscription",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Value",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "ee7453ce-fd15-4198-aba7-a4d66feef6a3"
+        }
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "ea633937-fbe6-4c31-96c2-b3f9481d2f49",
+          "aa38f24e-0626-456e-aced-c5bb13c2f765",
+          "f2d30739-004f-47b1-bd21-707b93d39779"
+        ]
+      },
+      "autoReset": true
+    },
+    {
+      "kind": "string",
+      "id": "4f00ccb7-1731-46f5-9ea2-3eeea06fbaa8",
+      "displayName": "Model",
+      "description": "",
+      "variableName": "_model",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Value",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "b8414ee5-71b4-4850-be4b-c8d016b51f09"
+        }
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "ea633937-fbe6-4c31-96c2-b3f9481d2f49",
+          "aa38f24e-0626-456e-aced-c5bb13c2f765",
+          "f2d30739-004f-47b1-bd21-707b93d39779"
+        ]
+      },
+      "autoReset": true
+    },
+    {
+      "kind": "duration",
+      "id": "bca4368a-2de9-42af-833c-052259b0a7e4",
+      "displayName": "明細時間範圍",
+      "description": "明細頁時間範圍；比較頁固定同長度時段。",
+      "beginVariableName": "_startTime",
+      "endVariableName": "_endTime",
+      "defaultValue": {
+        "kind": "dynamic",
+        "count": 7,
+        "unit": "days"
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "ea633937-fbe6-4c31-96c2-b3f9481d2f49",
+          "f2d30739-004f-47b1-bd21-707b93d39779"
+        ]
+      }
+    },
+    {
+      "kind": "string",
+      "id": "b9ad663d-bc9b-41ca-9d18-68b21707d541",
+      "displayName": "價格產品系列",
+      "description": "",
+      "variableName": "_priceProducts",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Value",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "dcc213e3-35a3-41c9-96e5-017c3c4b23f6"
+        }
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "bfe4d47a-ff99-46ed-885a-dab091e92835"
+        ]
+      }
+    },
+    {
+      "kind": "string",
+      "id": "13632f6a-d2fc-46c9-bff4-b0cfb0a4244d",
+      "displayName": "價格 SKU",
+      "description": "",
+      "variableName": "_priceSKUs",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Value",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "4a449e4f-27a3-4839-aeda-54c97e4ac509"
+        }
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "bfe4d47a-ff99-46ed-885a-dab091e92835"
+        ]
+      },
+      "autoReset": true
+    },
+    {
+      "kind": "string",
+      "id": "daea6ef8-be6d-4e23-a35f-58c4c1f15b41",
+      "displayName": "價格地區",
+      "description": "",
+      "variableName": "_priceRegions",
+      "selectionType": "array",
+      "includeAllOption": true,
+      "defaultValue": {
+        "kind": "all"
+      },
+      "dataSource": {
+        "kind": "query",
+        "columns": {
+          "value": "Value",
+          "label": "Label"
+        },
+        "queryRef": {
+          "kind": "query",
+          "queryId": "3414ce53-4af7-4638-9c98-312995382348"
+        }
+      },
+      "showOnPages": {
+        "kind": "selection",
+        "pageIds": [
+          "bfe4d47a-ff99-46ed-885a-dab091e92835"
+        ]
+      },
+      "autoReset": true
+    }
+  ],
+  "dataSources": [
+    {
+      "kind": "manual-kusto",
+      "id": "41511508-db53-4f88-a817-91d8fc022dd2",
+      "name": "FoundryMonitoring",
+      "clusterUri": "{{QUERY_URI}}",
+      "database": "{{DATABASE_NAME}}"
+    }
+  ],
+  "pages": [
+    {
+      "id": "ea633937-fbe6-4c31-96c2-b3f9481d2f49",
+      "name": "用量與費用"
+    },
+    {
+      "id": "aa38f24e-0626-456e-aced-c5bb13c2f765",
+      "name": "週・日・小時比較"
+    },
+    {
+      "id": "f2d30739-004f-47b1-bd21-707b93d39779",
+      "name": "價格匹配狀態"
+    },
+    {
+      "id": "bfe4d47a-ff99-46ed-885a-dab091e92835",
+      "name": "Azure 模型價格表"
+    }
+  ],
+  "queries": [
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "FoundryResourceInventory\n| where RunId == toscalar(FoundryResourceInventory | where IsComplete == true | top 1 by CollectedAt desc | project RunId)\n| where IsComplete == false\n| project TenantId=tostring(Resource.tenantId), SubscriptionId=tostring(Resource.subscriptionId)\n| where isnotempty(TenantId)\n| distinct Value=TenantId\n| extend Label=Value\n| order by Label asc",
+      "id": "ed29fde0-6d0e-4d0f-9cf8-03edfbd1627e",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "FoundryResourceInventory\n| where RunId == toscalar(FoundryResourceInventory | where IsComplete == true | top 1 by CollectedAt desc | project RunId)\n| where IsComplete == false\n| project TenantId=tostring(Resource.tenantId), SubscriptionId=tostring(Resource.subscriptionId)\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isnotempty(SubscriptionId)\n| distinct Value=SubscriptionId\n| extend Label=Value\n| order by Label asc",
+      "id": "ee7453ce-fd15-4198-aba7-a4d66feef6a3",
+      "usedVariables": [
+        "_tenant"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "FoundryModelInventory()\n| project TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\")))\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isnotempty(ModelName)\n| distinct Value=ModelName\n| extend Label=Value\n| order by Label asc",
+      "id": "b8414ee5-71b4-4850-be4b-c8d016b51f09",
+      "usedVariables": [
+        "_tenant",
+        "_subscription"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "FoundryPublishedRetailPrices()\n| project productName=tostring(column_ifexists(\"productName\", \"\")), skuName=tostring(column_ifexists(\"skuName\", \"\")), armSkuName=tostring(column_ifexists(\"armSkuName\", \"\")), meterName=tostring(column_ifexists(\"meterName\", \"\")), meterId=tostring(column_ifexists(\"meterId\", \"\")), productId=tostring(column_ifexists(\"productId\", \"\")), skuId=tostring(column_ifexists(\"skuId\", \"\")), armRegionName=tolower(tostring(column_ifexists(\"armRegionName\", \"\"))), currencyCode=tostring(column_ifexists(\"currencyCode\", \"\")), unitOfMeasure=tostring(column_ifexists(\"unitOfMeasure\", \"\")), retailPrice=todouble(column_ifexists(\"retailPrice\", real(null))), tierMinimumUnits=todouble(column_ifexists(\"tierMinimumUnits\", real(null))), effectiveStartDate=todatetime(column_ifexists(\"effectiveStartDate\", datetime(null))), PriceType=tostring(column_ifexists(\"type\", \"\")), RetrievedAt=todatetime(column_ifexists(\"RetrievedAt\", datetime(null))), RefreshRunId=tostring(column_ifexists(\"RefreshRunId\", \"\"))\n| extend USDPer1MToken=case(currencyCode == \"USD\" and PriceType == \"Consumption\" and meterName contains \"Tokens\" and unitOfMeasure == \"1M\",retailPrice,currencyCode == \"USD\" and PriceType == \"Consumption\" and meterName contains \"Tokens\" and unitOfMeasure == \"1K\",retailPrice*1000.0,real(null))\n| distinct *\n| where isnotempty(productName)\n| distinct Value=productName\n| extend Label=Value\n| order by Label asc",
+      "id": "dcc213e3-35a3-41c9-96e5-017c3c4b23f6",
+      "usedVariables": []
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "FoundryPublishedRetailPrices()\n| project productName=tostring(column_ifexists(\"productName\", \"\")), skuName=tostring(column_ifexists(\"skuName\", \"\")), armSkuName=tostring(column_ifexists(\"armSkuName\", \"\")), meterName=tostring(column_ifexists(\"meterName\", \"\")), meterId=tostring(column_ifexists(\"meterId\", \"\")), productId=tostring(column_ifexists(\"productId\", \"\")), skuId=tostring(column_ifexists(\"skuId\", \"\")), armRegionName=tolower(tostring(column_ifexists(\"armRegionName\", \"\"))), currencyCode=tostring(column_ifexists(\"currencyCode\", \"\")), unitOfMeasure=tostring(column_ifexists(\"unitOfMeasure\", \"\")), retailPrice=todouble(column_ifexists(\"retailPrice\", real(null))), tierMinimumUnits=todouble(column_ifexists(\"tierMinimumUnits\", real(null))), effectiveStartDate=todatetime(column_ifexists(\"effectiveStartDate\", datetime(null))), PriceType=tostring(column_ifexists(\"type\", \"\")), RetrievedAt=todatetime(column_ifexists(\"RetrievedAt\", datetime(null))), RefreshRunId=tostring(column_ifexists(\"RefreshRunId\", \"\"))\n| extend USDPer1MToken=case(currencyCode == \"USD\" and PriceType == \"Consumption\" and meterName contains \"Tokens\" and unitOfMeasure == \"1M\",retailPrice,currencyCode == \"USD\" and PriceType == \"Consumption\" and meterName contains \"Tokens\" and unitOfMeasure == \"1K\",retailPrice*1000.0,real(null))\n| distinct *\n| where isempty(_priceProducts) or productName in (_priceProducts)\n| where isnotempty(skuName)\n| distinct Value=skuName\n| extend Label=Value\n| order by Label asc",
+      "id": "4a449e4f-27a3-4839-aeda-54c97e4ac509",
+      "usedVariables": [
+        "_priceProducts"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "FoundryPublishedRetailPrices()\n| project productName=tostring(column_ifexists(\"productName\", \"\")), skuName=tostring(column_ifexists(\"skuName\", \"\")), armSkuName=tostring(column_ifexists(\"armSkuName\", \"\")), meterName=tostring(column_ifexists(\"meterName\", \"\")), meterId=tostring(column_ifexists(\"meterId\", \"\")), productId=tostring(column_ifexists(\"productId\", \"\")), skuId=tostring(column_ifexists(\"skuId\", \"\")), armRegionName=tolower(tostring(column_ifexists(\"armRegionName\", \"\"))), currencyCode=tostring(column_ifexists(\"currencyCode\", \"\")), unitOfMeasure=tostring(column_ifexists(\"unitOfMeasure\", \"\")), retailPrice=todouble(column_ifexists(\"retailPrice\", real(null))), tierMinimumUnits=todouble(column_ifexists(\"tierMinimumUnits\", real(null))), effectiveStartDate=todatetime(column_ifexists(\"effectiveStartDate\", datetime(null))), PriceType=tostring(column_ifexists(\"type\", \"\")), RetrievedAt=todatetime(column_ifexists(\"RetrievedAt\", datetime(null))), RefreshRunId=tostring(column_ifexists(\"RefreshRunId\", \"\"))\n| extend USDPer1MToken=case(currencyCode == \"USD\" and PriceType == \"Consumption\" and meterName contains \"Tokens\" and unitOfMeasure == \"1M\",retailPrice,currencyCode == \"USD\" and PriceType == \"Consumption\" and meterName contains \"Tokens\" and unitOfMeasure == \"1K\",retailPrice*1000.0,real(null))\n| distinct *\n| where isempty(_priceProducts) or productName in (_priceProducts)\n| where isempty(_priceSKUs) or skuName in (_priceSKUs)\n| where isnotempty(armRegionName)\n| distinct Value=armRegionName\n| extend Label=Value\n| order by Label asc",
+      "id": "3414ce53-4af7-4638-9c98-312995382348",
+      "usedVariables": [
+        "_priceProducts",
+        "_priceSKUs"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let _Usage=(FoundryUsageMinuteCostV1(_startTime, _endTime)\n| project TimeGenerated=todatetime(column_ifexists(\"Timestamp\", column_ifexists(\"TimeGenerated\", datetime(null)))), TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ResourceId=tostring(column_ifexists(\"ResourceId\", \"\")), ResourceName=tostring(column_ifexists(\"ResourceName\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\"))), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), Deployment=tostring(column_ifexists(\"DeploymentName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), InputTokens=tolong(column_ifexists(\"InputTokens\", long(null))), OutputTokens=tolong(column_ifexists(\"OutputTokens\", long(null))), TotalTokens=tolong(column_ifexists(\"TotalTokens\", long(null))), NativeUSD=todouble(column_ifexists(\"NativeCostUSD\", real(null))), Ambiguous=tolong(column_ifexists(\"AmbiguousMetrics\", long(null))), EngineUSD=todouble(column_ifexists(\"EstimatedCostUSD\", real(null))), EngineSource=tostring(column_ifexists(\"CostSource\", \"\"))\n| where isnotnull(TimeGenerated) and TimeGenerated >= _startTime and TimeGenerated < _endTime\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isempty(_model) or ModelName in (_model)\n| extend NativeValid=Ambiguous == 0 and isnotnull(NativeUSD) and (NativeUSD > 0 or (NativeUSD == 0 and TotalTokens == 0))\n| extend EngineValid=Ambiguous == 0 and isnotnull(EngineUSD) and EngineUSD >= 0 and EngineSource in (\"NativeEstimatedCost\", \"RetailUncachedEstimate\")\n| extend EstimatedUSD=case(NativeValid, NativeUSD, EngineValid, EngineUSD, real(null)), CostStatus=case(Ambiguous > 0, \"ReviewRequired\", NativeValid, \"NativeEstimatedCost\", EngineValid, EngineSource, \"Unpriced\")\n| extend LocalTime=TimeGenerated+8h, Model=iff(isempty(ModelName),\"未提供模型\",ModelName), IsPriced=isnotnull(EstimatedUSD)\n| extend UnpricedTokens=iff(IsPriced, long(0), TotalTokens)\n| project TimeGenerated, LocalTime, TenantId, SubscriptionId, ResourceId, ResourceName, Region, Model, Deployment, ModelVersion, ModelProvider, DeploymentSKU, InputTokens, OutputTokens, TotalTokens, EstimatedUSD, CostStatus, IsPriced, UnpricedTokens);\n_Usage\n| summarize Rows=count(), Known=countif(isnotnull(TotalTokens)), N=sum(TotalTokens)\n| project Value=iff(Known>0,N,long(null)), Status=case(Rows==0,\"尚無資料\",Known<Rows,strcat(\"部分已知 · \",tostring(Known),\"/\",tostring(Rows)),\"選定期間 · 已觀測\")",
+      "id": "f77087e1-2795-47b8-9226-6e06518543a4",
+      "usedVariables": [
+        "_tenant",
+        "_subscription",
+        "_model",
+        "_startTime",
+        "_endTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let _Usage=(FoundryUsageMinuteCostV1(_startTime, _endTime)\n| project TimeGenerated=todatetime(column_ifexists(\"Timestamp\", column_ifexists(\"TimeGenerated\", datetime(null)))), TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ResourceId=tostring(column_ifexists(\"ResourceId\", \"\")), ResourceName=tostring(column_ifexists(\"ResourceName\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\"))), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), Deployment=tostring(column_ifexists(\"DeploymentName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), InputTokens=tolong(column_ifexists(\"InputTokens\", long(null))), OutputTokens=tolong(column_ifexists(\"OutputTokens\", long(null))), TotalTokens=tolong(column_ifexists(\"TotalTokens\", long(null))), NativeUSD=todouble(column_ifexists(\"NativeCostUSD\", real(null))), Ambiguous=tolong(column_ifexists(\"AmbiguousMetrics\", long(null))), EngineUSD=todouble(column_ifexists(\"EstimatedCostUSD\", real(null))), EngineSource=tostring(column_ifexists(\"CostSource\", \"\"))\n| where isnotnull(TimeGenerated) and TimeGenerated >= _startTime and TimeGenerated < _endTime\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isempty(_model) or ModelName in (_model)\n| extend NativeValid=Ambiguous == 0 and isnotnull(NativeUSD) and (NativeUSD > 0 or (NativeUSD == 0 and TotalTokens == 0))\n| extend EngineValid=Ambiguous == 0 and isnotnull(EngineUSD) and EngineUSD >= 0 and EngineSource in (\"NativeEstimatedCost\", \"RetailUncachedEstimate\")\n| extend EstimatedUSD=case(NativeValid, NativeUSD, EngineValid, EngineUSD, real(null)), CostStatus=case(Ambiguous > 0, \"ReviewRequired\", NativeValid, \"NativeEstimatedCost\", EngineValid, EngineSource, \"Unpriced\")\n| extend LocalTime=TimeGenerated+8h, Model=iff(isempty(ModelName),\"未提供模型\",ModelName), IsPriced=isnotnull(EstimatedUSD)\n| extend UnpricedTokens=iff(IsPriced, long(0), TotalTokens)\n| project TimeGenerated, LocalTime, TenantId, SubscriptionId, ResourceId, ResourceName, Region, Model, Deployment, ModelVersion, ModelProvider, DeploymentSKU, InputTokens, OutputTokens, TotalTokens, EstimatedUSD, CostStatus, IsPriced, UnpricedTokens);\n_Usage\n| summarize Rows=count(), Known=countif(isnotnull(InputTokens)), N=sum(InputTokens)\n| project Value=iff(Known>0,N,long(null)), Status=case(Rows==0,\"尚無資料\",Known<Rows,strcat(\"部分已知 · \",tostring(Known),\"/\",tostring(Rows)),\"選定期間 · 已觀測\")",
+      "id": "d41cd95b-1191-4694-80c7-15e92611ec7d",
+      "usedVariables": [
+        "_tenant",
+        "_subscription",
+        "_model",
+        "_startTime",
+        "_endTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let _Usage=(FoundryUsageMinuteCostV1(_startTime, _endTime)\n| project TimeGenerated=todatetime(column_ifexists(\"Timestamp\", column_ifexists(\"TimeGenerated\", datetime(null)))), TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ResourceId=tostring(column_ifexists(\"ResourceId\", \"\")), ResourceName=tostring(column_ifexists(\"ResourceName\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\"))), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), Deployment=tostring(column_ifexists(\"DeploymentName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), InputTokens=tolong(column_ifexists(\"InputTokens\", long(null))), OutputTokens=tolong(column_ifexists(\"OutputTokens\", long(null))), TotalTokens=tolong(column_ifexists(\"TotalTokens\", long(null))), NativeUSD=todouble(column_ifexists(\"NativeCostUSD\", real(null))), Ambiguous=tolong(column_ifexists(\"AmbiguousMetrics\", long(null))), EngineUSD=todouble(column_ifexists(\"EstimatedCostUSD\", real(null))), EngineSource=tostring(column_ifexists(\"CostSource\", \"\"))\n| where isnotnull(TimeGenerated) and TimeGenerated >= _startTime and TimeGenerated < _endTime\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isempty(_model) or ModelName in (_model)\n| extend NativeValid=Ambiguous == 0 and isnotnull(NativeUSD) and (NativeUSD > 0 or (NativeUSD == 0 and TotalTokens == 0))\n| extend EngineValid=Ambiguous == 0 and isnotnull(EngineUSD) and EngineUSD >= 0 and EngineSource in (\"NativeEstimatedCost\", \"RetailUncachedEstimate\")\n| extend EstimatedUSD=case(NativeValid, NativeUSD, EngineValid, EngineUSD, real(null)), CostStatus=case(Ambiguous > 0, \"ReviewRequired\", NativeValid, \"NativeEstimatedCost\", EngineValid, EngineSource, \"Unpriced\")\n| extend LocalTime=TimeGenerated+8h, Model=iff(isempty(ModelName),\"未提供模型\",ModelName), IsPriced=isnotnull(EstimatedUSD)\n| extend UnpricedTokens=iff(IsPriced, long(0), TotalTokens)\n| project TimeGenerated, LocalTime, TenantId, SubscriptionId, ResourceId, ResourceName, Region, Model, Deployment, ModelVersion, ModelProvider, DeploymentSKU, InputTokens, OutputTokens, TotalTokens, EstimatedUSD, CostStatus, IsPriced, UnpricedTokens);\n_Usage\n| summarize Rows=count(), Known=countif(isnotnull(OutputTokens)), N=sum(OutputTokens)\n| project Value=iff(Known>0,N,long(null)), Status=case(Rows==0,\"尚無資料\",Known<Rows,strcat(\"部分已知 · \",tostring(Known),\"/\",tostring(Rows)),\"選定期間 · 已觀測\")",
+      "id": "33bf8ea6-81a8-4188-a58e-059a87519d01",
+      "usedVariables": [
+        "_tenant",
+        "_subscription",
+        "_model",
+        "_startTime",
+        "_endTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let _Usage=(FoundryUsageMinuteCostV1(_startTime, _endTime)\n| project TimeGenerated=todatetime(column_ifexists(\"Timestamp\", column_ifexists(\"TimeGenerated\", datetime(null)))), TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ResourceId=tostring(column_ifexists(\"ResourceId\", \"\")), ResourceName=tostring(column_ifexists(\"ResourceName\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\"))), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), Deployment=tostring(column_ifexists(\"DeploymentName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), InputTokens=tolong(column_ifexists(\"InputTokens\", long(null))), OutputTokens=tolong(column_ifexists(\"OutputTokens\", long(null))), TotalTokens=tolong(column_ifexists(\"TotalTokens\", long(null))), NativeUSD=todouble(column_ifexists(\"NativeCostUSD\", real(null))), Ambiguous=tolong(column_ifexists(\"AmbiguousMetrics\", long(null))), EngineUSD=todouble(column_ifexists(\"EstimatedCostUSD\", real(null))), EngineSource=tostring(column_ifexists(\"CostSource\", \"\"))\n| where isnotnull(TimeGenerated) and TimeGenerated >= _startTime and TimeGenerated < _endTime\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isempty(_model) or ModelName in (_model)\n| extend NativeValid=Ambiguous == 0 and isnotnull(NativeUSD) and (NativeUSD > 0 or (NativeUSD == 0 and TotalTokens == 0))\n| extend EngineValid=Ambiguous == 0 and isnotnull(EngineUSD) and EngineUSD >= 0 and EngineSource in (\"NativeEstimatedCost\", \"RetailUncachedEstimate\")\n| extend EstimatedUSD=case(NativeValid, NativeUSD, EngineValid, EngineUSD, real(null)), CostStatus=case(Ambiguous > 0, \"ReviewRequired\", NativeValid, \"NativeEstimatedCost\", EngineValid, EngineSource, \"Unpriced\")\n| extend LocalTime=TimeGenerated+8h, Model=iff(isempty(ModelName),\"未提供模型\",ModelName), IsPriced=isnotnull(EstimatedUSD)\n| extend UnpricedTokens=iff(IsPriced, long(0), TotalTokens)\n| project TimeGenerated, LocalTime, TenantId, SubscriptionId, ResourceId, ResourceName, Region, Model, Deployment, ModelVersion, ModelProvider, DeploymentSKU, InputTokens, OutputTokens, TotalTokens, EstimatedUSD, CostStatus, IsPriced, UnpricedTokens);\n_Usage\n| summarize Rows=count(), Priced=countif(isnotnull(EstimatedUSD)), Cost=sum(EstimatedUSD)\n| project Value=iff(Priced>0,round(Cost,6),real(null)), Status=case(Rows==0,\"尚無資料\",Priced==0,\"無已估價紀錄\",Priced<Rows,strcat(\"部分已知費用 · \",tostring(Priced),\"/\",tostring(Rows)),\"已知預估費用 · USD\")",
+      "id": "b7219217-0015-4c9c-9ef1-7fe3c765068c",
+      "usedVariables": [
+        "_tenant",
+        "_subscription",
+        "_model",
+        "_startTime",
+        "_endTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let _Usage=(FoundryUsageMinuteCostV1(_startTime, _endTime)\n| project TimeGenerated=todatetime(column_ifexists(\"Timestamp\", column_ifexists(\"TimeGenerated\", datetime(null)))), TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ResourceId=tostring(column_ifexists(\"ResourceId\", \"\")), ResourceName=tostring(column_ifexists(\"ResourceName\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\"))), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), Deployment=tostring(column_ifexists(\"DeploymentName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), InputTokens=tolong(column_ifexists(\"InputTokens\", long(null))), OutputTokens=tolong(column_ifexists(\"OutputTokens\", long(null))), TotalTokens=tolong(column_ifexists(\"TotalTokens\", long(null))), NativeUSD=todouble(column_ifexists(\"NativeCostUSD\", real(null))), Ambiguous=tolong(column_ifexists(\"AmbiguousMetrics\", long(null))), EngineUSD=todouble(column_ifexists(\"EstimatedCostUSD\", real(null))), EngineSource=tostring(column_ifexists(\"CostSource\", \"\"))\n| where isnotnull(TimeGenerated) and TimeGenerated >= _startTime and TimeGenerated < _endTime\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isempty(_model) or ModelName in (_model)\n| extend NativeValid=Ambiguous == 0 and isnotnull(NativeUSD) and (NativeUSD > 0 or (NativeUSD == 0 and TotalTokens == 0))\n| extend EngineValid=Ambiguous == 0 and isnotnull(EngineUSD) and EngineUSD >= 0 and EngineSource in (\"NativeEstimatedCost\", \"RetailUncachedEstimate\")\n| extend EstimatedUSD=case(NativeValid, NativeUSD, EngineValid, EngineUSD, real(null)), CostStatus=case(Ambiguous > 0, \"ReviewRequired\", NativeValid, \"NativeEstimatedCost\", EngineValid, EngineSource, \"Unpriced\")\n| extend LocalTime=TimeGenerated+8h, Model=iff(isempty(ModelName),\"未提供模型\",ModelName), IsPriced=isnotnull(EstimatedUSD)\n| extend UnpricedTokens=iff(IsPriced, long(0), TotalTokens)\n| project TimeGenerated, LocalTime, TenantId, SubscriptionId, ResourceId, ResourceName, Region, Model, Deployment, ModelVersion, ModelProvider, DeploymentSKU, InputTokens, OutputTokens, TotalTokens, EstimatedUSD, CostStatus, IsPriced, UnpricedTokens);\n_Usage\n| summarize Rows=count(), IK=countif(isnotnull(InputTokens)), OK=countif(isnotnull(OutputTokens)), I=sum(InputTokens), O=sum(OutputTokens) by Day=startofday(LocalTime)\n| project ['日期（北京）']=Day, ['Input Token']=iff(IK>0,I,long(null)), ['Output Token']=iff(OK>0,O,long(null))\n| order by ['日期（北京）'] asc",
+      "id": "296c1830-32b3-4a0b-89b4-7dbd7b2985f1",
+      "usedVariables": [
+        "_tenant",
+        "_subscription",
+        "_model",
+        "_startTime",
+        "_endTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let _Usage=(FoundryUsageMinuteCostV1(_startTime, _endTime)\n| project TimeGenerated=todatetime(column_ifexists(\"Timestamp\", column_ifexists(\"TimeGenerated\", datetime(null)))), TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ResourceId=tostring(column_ifexists(\"ResourceId\", \"\")), ResourceName=tostring(column_ifexists(\"ResourceName\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\"))), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), Deployment=tostring(column_ifexists(\"DeploymentName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), InputTokens=tolong(column_ifexists(\"InputTokens\", long(null))), OutputTokens=tolong(column_ifexists(\"OutputTokens\", long(null))), TotalTokens=tolong(column_ifexists(\"TotalTokens\", long(null))), NativeUSD=todouble(column_ifexists(\"NativeCostUSD\", real(null))), Ambiguous=tolong(column_ifexists(\"AmbiguousMetrics\", long(null))), EngineUSD=todouble(column_ifexists(\"EstimatedCostUSD\", real(null))), EngineSource=tostring(column_ifexists(\"CostSource\", \"\"))\n| where isnotnull(TimeGenerated) and TimeGenerated >= _startTime and TimeGenerated < _endTime\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isempty(_model) or ModelName in (_model)\n| extend NativeValid=Ambiguous == 0 and isnotnull(NativeUSD) and (NativeUSD > 0 or (NativeUSD == 0 and TotalTokens == 0))\n| extend EngineValid=Ambiguous == 0 and isnotnull(EngineUSD) and EngineUSD >= 0 and EngineSource in (\"NativeEstimatedCost\", \"RetailUncachedEstimate\")\n| extend EstimatedUSD=case(NativeValid, NativeUSD, EngineValid, EngineUSD, real(null)), CostStatus=case(Ambiguous > 0, \"ReviewRequired\", NativeValid, \"NativeEstimatedCost\", EngineValid, EngineSource, \"Unpriced\")\n| extend LocalTime=TimeGenerated+8h, Model=iff(isempty(ModelName),\"未提供模型\",ModelName), IsPriced=isnotnull(EstimatedUSD)\n| extend UnpricedTokens=iff(IsPriced, long(0), TotalTokens)\n| project TimeGenerated, LocalTime, TenantId, SubscriptionId, ResourceId, ResourceName, Region, Model, Deployment, ModelVersion, ModelProvider, DeploymentSKU, InputTokens, OutputTokens, TotalTokens, EstimatedUSD, CostStatus, IsPriced, UnpricedTokens);\n_Usage\n| summarize Rows=count(), Known=countif(isnotnull(TotalTokens)), N=sum(TotalTokens) by Model\n| extend Tokens=iff(Known>0,N,long(null))\n| top 10 by Tokens desc\n| project ['模型']=Model, ['Token']=Tokens",
+      "id": "5a6557c2-0d30-4c6a-a06b-c49c387fc090",
+      "usedVariables": [
+        "_tenant",
+        "_subscription",
+        "_model",
+        "_startTime",
+        "_endTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let _Usage=(FoundryUsageMinuteCostV1(_startTime, _endTime)\n| project TimeGenerated=todatetime(column_ifexists(\"Timestamp\", column_ifexists(\"TimeGenerated\", datetime(null)))), TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ResourceId=tostring(column_ifexists(\"ResourceId\", \"\")), ResourceName=tostring(column_ifexists(\"ResourceName\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\"))), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), Deployment=tostring(column_ifexists(\"DeploymentName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), InputTokens=tolong(column_ifexists(\"InputTokens\", long(null))), OutputTokens=tolong(column_ifexists(\"OutputTokens\", long(null))), TotalTokens=tolong(column_ifexists(\"TotalTokens\", long(null))), NativeUSD=todouble(column_ifexists(\"NativeCostUSD\", real(null))), Ambiguous=tolong(column_ifexists(\"AmbiguousMetrics\", long(null))), EngineUSD=todouble(column_ifexists(\"EstimatedCostUSD\", real(null))), EngineSource=tostring(column_ifexists(\"CostSource\", \"\"))\n| where isnotnull(TimeGenerated) and TimeGenerated >= _startTime and TimeGenerated < _endTime\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isempty(_model) or ModelName in (_model)\n| extend NativeValid=Ambiguous == 0 and isnotnull(NativeUSD) and (NativeUSD > 0 or (NativeUSD == 0 and TotalTokens == 0))\n| extend EngineValid=Ambiguous == 0 and isnotnull(EngineUSD) and EngineUSD >= 0 and EngineSource in (\"NativeEstimatedCost\", \"RetailUncachedEstimate\")\n| extend EstimatedUSD=case(NativeValid, NativeUSD, EngineValid, EngineUSD, real(null)), CostStatus=case(Ambiguous > 0, \"ReviewRequired\", NativeValid, \"NativeEstimatedCost\", EngineValid, EngineSource, \"Unpriced\")\n| extend LocalTime=TimeGenerated+8h, Model=iff(isempty(ModelName),\"未提供模型\",ModelName), IsPriced=isnotnull(EstimatedUSD)\n| extend UnpricedTokens=iff(IsPriced, long(0), TotalTokens)\n| project TimeGenerated, LocalTime, TenantId, SubscriptionId, ResourceId, ResourceName, Region, Model, Deployment, ModelVersion, ModelProvider, DeploymentSKU, InputTokens, OutputTokens, TotalTokens, EstimatedUSD, CostStatus, IsPriced, UnpricedTokens);\n_Usage\n| summarize I=sum(InputTokens), O=sum(OutputTokens), T=sum(TotalTokens), IK=countif(isnotnull(InputTokens)), OK=countif(isnotnull(OutputTokens)), TK=countif(isnotnull(TotalTokens)), K=sum(EstimatedUSD), P=countif(IsPriced), R=count(), U=sum(UnpricedTokens) by TenantId, SubscriptionId, Model\n| project TenantId, ['訂閱']=SubscriptionId, ['模型']=Model, ['Input Token']=iff(IK>0,I,long(null)), ['Output Token']=iff(OK>0,O,long(null)), ['總 Token']=iff(TK>0,T,long(null)), ['已知估算 USD']=iff(P>0,round(K,6),real(null)), ['未估價 Token']=U, ['價格覆蓋率 %']=iff(T>0 and TK==R,round(100.0*(T-U)/T,2),real(null)), ['未估價紀錄']=R-P\n| order by ['總 Token'] desc",
+      "id": "88db8d28-8776-4a3a-b1a2-84687d89d8f9",
+      "usedVariables": [
+        "_tenant",
+        "_subscription",
+        "_model",
+        "_startTime",
+        "_endTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let _CompareUsage=(FoundryUsageMinuteCostV1(startofday(now()+8h)-8h-14d, now())\n| project TimeGenerated=todatetime(column_ifexists(\"Timestamp\", column_ifexists(\"TimeGenerated\", datetime(null)))), TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ResourceId=tostring(column_ifexists(\"ResourceId\", \"\")), ResourceName=tostring(column_ifexists(\"ResourceName\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\"))), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), Deployment=tostring(column_ifexists(\"DeploymentName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), InputTokens=tolong(column_ifexists(\"InputTokens\", long(null))), OutputTokens=tolong(column_ifexists(\"OutputTokens\", long(null))), TotalTokens=tolong(column_ifexists(\"TotalTokens\", long(null))), NativeUSD=todouble(column_ifexists(\"NativeCostUSD\", real(null))), Ambiguous=tolong(column_ifexists(\"AmbiguousMetrics\", long(null))), EngineUSD=todouble(column_ifexists(\"EstimatedCostUSD\", real(null))), EngineSource=tostring(column_ifexists(\"CostSource\", \"\"))\n| where isnotnull(TimeGenerated) and TimeGenerated >= startofday(now()+8h)-8h-14d and TimeGenerated < now()\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isempty(_model) or ModelName in (_model)\n| extend NativeValid=Ambiguous == 0 and isnotnull(NativeUSD) and (NativeUSD > 0 or (NativeUSD == 0 and TotalTokens == 0))\n| extend EngineValid=Ambiguous == 0 and isnotnull(EngineUSD) and EngineUSD >= 0 and EngineSource in (\"NativeEstimatedCost\", \"RetailUncachedEstimate\")\n| extend EstimatedUSD=case(NativeValid, NativeUSD, EngineValid, EngineUSD, real(null)), CostStatus=case(Ambiguous > 0, \"ReviewRequired\", NativeValid, \"NativeEstimatedCost\", EngineValid, EngineSource, \"Unpriced\")\n| extend LocalTime=TimeGenerated+8h, Model=iff(isempty(ModelName),\"未提供模型\",ModelName), IsPriced=isnotnull(EstimatedUSD)\n| extend UnpricedTokens=iff(IsPriced, long(0), TotalTokens)\n| project TimeGenerated, LocalTime, TenantId, SubscriptionId, ResourceId, ResourceName, Region, Model, Deployment, ModelVersion, ModelProvider, DeploymentSKU, InputTokens, OutputTokens, TotalTokens, EstimatedUSD, CostStatus, IsPriced, UnpricedTokens);\nlet t=now();\nlet dayStart=startofday(t+8h)-8h;\nlet hourStart=bin(t,1h);\nlet Windows=union\n    (print Sort=1, Comparison=\"近七日 vs 前七日\", CurrentStart=dayStart-7d, CurrentEnd=dayStart, PreviousStart=dayStart-14d, PreviousEnd=dayStart-7d),\n    (print Sort=2, Comparison=\"今日 vs 昨日同期\", CurrentStart=dayStart, CurrentEnd=t, PreviousStart=dayStart-1d, PreviousEnd=t-1d),\n    (print Sort=3, Comparison=\"本小時 vs 上小時同期\", CurrentStart=hourStart, CurrentEnd=t, PreviousStart=hourStart-1h, PreviousEnd=t-1h);\nlet U=(_CompareUsage | extend JoinKey=1);\nWindows\n| extend JoinKey=1\n| join kind=leftouter U on JoinKey\n| extend InCurrent=isnotnull(TimeGenerated) and TimeGenerated>=CurrentStart and TimeGenerated<CurrentEnd,\n    InPrevious=isnotnull(TimeGenerated) and TimeGenerated>=PreviousStart and TimeGenerated<PreviousEnd\n| summarize CR=countif(InCurrent), PR=countif(InPrevious),\n    CK=countif(InCurrent and isnotnull(TotalTokens)), PK=countif(InPrevious and isnotnull(TotalTokens)),\n    CT=sumif(TotalTokens,InCurrent), PT=sumif(TotalTokens,InPrevious),\n    CC=countif(InCurrent and isnotnull(EstimatedUSD)), PC=countif(InPrevious and isnotnull(EstimatedUSD)),\n    CE=sumif(EstimatedUSD,InCurrent), PE=sumif(EstimatedUSD,InPrevious)\n    by Sort, Comparison, CurrentStart, CurrentEnd, PreviousStart, PreviousEnd\n| extend CurrentTokens=iff(CR>0 and CK==CR,CT,long(null)), PreviousTokens=iff(PR>0 and PK==PR,PT,long(null)),\n    CurrentCost=iff(CR>0 and CC==CR,CE,real(null)), PreviousCost=iff(PR>0 and PC==PR,PE,real(null))\n| extend TokenChange=CurrentTokens-PreviousTokens,\n    ChangePct=iff(PreviousTokens>0,round(100.0*(CurrentTokens-PreviousTokens)/PreviousTokens,2),real(null)),\n    CostChangePct=iff(PreviousCost>0,round(100.0*(CurrentCost-PreviousCost)/PreviousCost,2),real(null)),\n    ComparisonStatus=case(isnull(CurrentTokens) or isnull(PreviousTokens),\"無資料或資料不完整\",PreviousTokens==0 and CurrentTokens>0,\"前期為 0：新增用量\",PreviousTokens==0,\"兩期均為 0\", \"已比較觀測資料\")\n| order by Sort asc\n| where Sort==1 | project Value=ChangePct, Status=ComparisonStatus",
+      "id": "5b9bf416-cf5c-47cc-9034-ef560d6ecbf6",
+      "usedVariables": [
+        "_tenant",
+        "_subscription",
+        "_model"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let _CompareUsage=(FoundryUsageMinuteCostV1(startofday(now()+8h)-8h-14d, now())\n| project TimeGenerated=todatetime(column_ifexists(\"Timestamp\", column_ifexists(\"TimeGenerated\", datetime(null)))), TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ResourceId=tostring(column_ifexists(\"ResourceId\", \"\")), ResourceName=tostring(column_ifexists(\"ResourceName\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\"))), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), Deployment=tostring(column_ifexists(\"DeploymentName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), InputTokens=tolong(column_ifexists(\"InputTokens\", long(null))), OutputTokens=tolong(column_ifexists(\"OutputTokens\", long(null))), TotalTokens=tolong(column_ifexists(\"TotalTokens\", long(null))), NativeUSD=todouble(column_ifexists(\"NativeCostUSD\", real(null))), Ambiguous=tolong(column_ifexists(\"AmbiguousMetrics\", long(null))), EngineUSD=todouble(column_ifexists(\"EstimatedCostUSD\", real(null))), EngineSource=tostring(column_ifexists(\"CostSource\", \"\"))\n| where isnotnull(TimeGenerated) and TimeGenerated >= startofday(now()+8h)-8h-14d and TimeGenerated < now()\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isempty(_model) or ModelName in (_model)\n| extend NativeValid=Ambiguous == 0 and isnotnull(NativeUSD) and (NativeUSD > 0 or (NativeUSD == 0 and TotalTokens == 0))\n| extend EngineValid=Ambiguous == 0 and isnotnull(EngineUSD) and EngineUSD >= 0 and EngineSource in (\"NativeEstimatedCost\", \"RetailUncachedEstimate\")\n| extend EstimatedUSD=case(NativeValid, NativeUSD, EngineValid, EngineUSD, real(null)), CostStatus=case(Ambiguous > 0, \"ReviewRequired\", NativeValid, \"NativeEstimatedCost\", EngineValid, EngineSource, \"Unpriced\")\n| extend LocalTime=TimeGenerated+8h, Model=iff(isempty(ModelName),\"未提供模型\",ModelName), IsPriced=isnotnull(EstimatedUSD)\n| extend UnpricedTokens=iff(IsPriced, long(0), TotalTokens)\n| project TimeGenerated, LocalTime, TenantId, SubscriptionId, ResourceId, ResourceName, Region, Model, Deployment, ModelVersion, ModelProvider, DeploymentSKU, InputTokens, OutputTokens, TotalTokens, EstimatedUSD, CostStatus, IsPriced, UnpricedTokens);\nlet t=now();\nlet dayStart=startofday(t+8h)-8h;\nlet hourStart=bin(t,1h);\nlet Windows=union\n    (print Sort=1, Comparison=\"近七日 vs 前七日\", CurrentStart=dayStart-7d, CurrentEnd=dayStart, PreviousStart=dayStart-14d, PreviousEnd=dayStart-7d),\n    (print Sort=2, Comparison=\"今日 vs 昨日同期\", CurrentStart=dayStart, CurrentEnd=t, PreviousStart=dayStart-1d, PreviousEnd=t-1d),\n    (print Sort=3, Comparison=\"本小時 vs 上小時同期\", CurrentStart=hourStart, CurrentEnd=t, PreviousStart=hourStart-1h, PreviousEnd=t-1h);\nlet U=(_CompareUsage | extend JoinKey=1);\nWindows\n| extend JoinKey=1\n| join kind=leftouter U on JoinKey\n| extend InCurrent=isnotnull(TimeGenerated) and TimeGenerated>=CurrentStart and TimeGenerated<CurrentEnd,\n    InPrevious=isnotnull(TimeGenerated) and TimeGenerated>=PreviousStart and TimeGenerated<PreviousEnd\n| summarize CR=countif(InCurrent), PR=countif(InPrevious),\n    CK=countif(InCurrent and isnotnull(TotalTokens)), PK=countif(InPrevious and isnotnull(TotalTokens)),\n    CT=sumif(TotalTokens,InCurrent), PT=sumif(TotalTokens,InPrevious),\n    CC=countif(InCurrent and isnotnull(EstimatedUSD)), PC=countif(InPrevious and isnotnull(EstimatedUSD)),\n    CE=sumif(EstimatedUSD,InCurrent), PE=sumif(EstimatedUSD,InPrevious)\n    by Sort, Comparison, CurrentStart, CurrentEnd, PreviousStart, PreviousEnd\n| extend CurrentTokens=iff(CR>0 and CK==CR,CT,long(null)), PreviousTokens=iff(PR>0 and PK==PR,PT,long(null)),\n    CurrentCost=iff(CR>0 and CC==CR,CE,real(null)), PreviousCost=iff(PR>0 and PC==PR,PE,real(null))\n| extend TokenChange=CurrentTokens-PreviousTokens,\n    ChangePct=iff(PreviousTokens>0,round(100.0*(CurrentTokens-PreviousTokens)/PreviousTokens,2),real(null)),\n    CostChangePct=iff(PreviousCost>0,round(100.0*(CurrentCost-PreviousCost)/PreviousCost,2),real(null)),\n    ComparisonStatus=case(isnull(CurrentTokens) or isnull(PreviousTokens),\"無資料或資料不完整\",PreviousTokens==0 and CurrentTokens>0,\"前期為 0：新增用量\",PreviousTokens==0,\"兩期均為 0\", \"已比較觀測資料\")\n| order by Sort asc\n| where Sort==2 | project Value=ChangePct, Status=ComparisonStatus",
+      "id": "ed86123a-5bca-4a3b-a202-f40999c0d328",
+      "usedVariables": [
+        "_tenant",
+        "_subscription",
+        "_model"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let _CompareUsage=(FoundryUsageMinuteCostV1(startofday(now()+8h)-8h-14d, now())\n| project TimeGenerated=todatetime(column_ifexists(\"Timestamp\", column_ifexists(\"TimeGenerated\", datetime(null)))), TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ResourceId=tostring(column_ifexists(\"ResourceId\", \"\")), ResourceName=tostring(column_ifexists(\"ResourceName\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\"))), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), Deployment=tostring(column_ifexists(\"DeploymentName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), InputTokens=tolong(column_ifexists(\"InputTokens\", long(null))), OutputTokens=tolong(column_ifexists(\"OutputTokens\", long(null))), TotalTokens=tolong(column_ifexists(\"TotalTokens\", long(null))), NativeUSD=todouble(column_ifexists(\"NativeCostUSD\", real(null))), Ambiguous=tolong(column_ifexists(\"AmbiguousMetrics\", long(null))), EngineUSD=todouble(column_ifexists(\"EstimatedCostUSD\", real(null))), EngineSource=tostring(column_ifexists(\"CostSource\", \"\"))\n| where isnotnull(TimeGenerated) and TimeGenerated >= startofday(now()+8h)-8h-14d and TimeGenerated < now()\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isempty(_model) or ModelName in (_model)\n| extend NativeValid=Ambiguous == 0 and isnotnull(NativeUSD) and (NativeUSD > 0 or (NativeUSD == 0 and TotalTokens == 0))\n| extend EngineValid=Ambiguous == 0 and isnotnull(EngineUSD) and EngineUSD >= 0 and EngineSource in (\"NativeEstimatedCost\", \"RetailUncachedEstimate\")\n| extend EstimatedUSD=case(NativeValid, NativeUSD, EngineValid, EngineUSD, real(null)), CostStatus=case(Ambiguous > 0, \"ReviewRequired\", NativeValid, \"NativeEstimatedCost\", EngineValid, EngineSource, \"Unpriced\")\n| extend LocalTime=TimeGenerated+8h, Model=iff(isempty(ModelName),\"未提供模型\",ModelName), IsPriced=isnotnull(EstimatedUSD)\n| extend UnpricedTokens=iff(IsPriced, long(0), TotalTokens)\n| project TimeGenerated, LocalTime, TenantId, SubscriptionId, ResourceId, ResourceName, Region, Model, Deployment, ModelVersion, ModelProvider, DeploymentSKU, InputTokens, OutputTokens, TotalTokens, EstimatedUSD, CostStatus, IsPriced, UnpricedTokens);\nlet t=now();\nlet dayStart=startofday(t+8h)-8h;\nlet hourStart=bin(t,1h);\nlet Windows=union\n    (print Sort=1, Comparison=\"近七日 vs 前七日\", CurrentStart=dayStart-7d, CurrentEnd=dayStart, PreviousStart=dayStart-14d, PreviousEnd=dayStart-7d),\n    (print Sort=2, Comparison=\"今日 vs 昨日同期\", CurrentStart=dayStart, CurrentEnd=t, PreviousStart=dayStart-1d, PreviousEnd=t-1d),\n    (print Sort=3, Comparison=\"本小時 vs 上小時同期\", CurrentStart=hourStart, CurrentEnd=t, PreviousStart=hourStart-1h, PreviousEnd=t-1h);\nlet U=(_CompareUsage | extend JoinKey=1);\nWindows\n| extend JoinKey=1\n| join kind=leftouter U on JoinKey\n| extend InCurrent=isnotnull(TimeGenerated) and TimeGenerated>=CurrentStart and TimeGenerated<CurrentEnd,\n    InPrevious=isnotnull(TimeGenerated) and TimeGenerated>=PreviousStart and TimeGenerated<PreviousEnd\n| summarize CR=countif(InCurrent), PR=countif(InPrevious),\n    CK=countif(InCurrent and isnotnull(TotalTokens)), PK=countif(InPrevious and isnotnull(TotalTokens)),\n    CT=sumif(TotalTokens,InCurrent), PT=sumif(TotalTokens,InPrevious),\n    CC=countif(InCurrent and isnotnull(EstimatedUSD)), PC=countif(InPrevious and isnotnull(EstimatedUSD)),\n    CE=sumif(EstimatedUSD,InCurrent), PE=sumif(EstimatedUSD,InPrevious)\n    by Sort, Comparison, CurrentStart, CurrentEnd, PreviousStart, PreviousEnd\n| extend CurrentTokens=iff(CR>0 and CK==CR,CT,long(null)), PreviousTokens=iff(PR>0 and PK==PR,PT,long(null)),\n    CurrentCost=iff(CR>0 and CC==CR,CE,real(null)), PreviousCost=iff(PR>0 and PC==PR,PE,real(null))\n| extend TokenChange=CurrentTokens-PreviousTokens,\n    ChangePct=iff(PreviousTokens>0,round(100.0*(CurrentTokens-PreviousTokens)/PreviousTokens,2),real(null)),\n    CostChangePct=iff(PreviousCost>0,round(100.0*(CurrentCost-PreviousCost)/PreviousCost,2),real(null)),\n    ComparisonStatus=case(isnull(CurrentTokens) or isnull(PreviousTokens),\"無資料或資料不完整\",PreviousTokens==0 and CurrentTokens>0,\"前期為 0：新增用量\",PreviousTokens==0,\"兩期均為 0\", \"已比較觀測資料\")\n| order by Sort asc\n| where Sort==3 | project Value=ChangePct, Status=ComparisonStatus",
+      "id": "86549fba-f4ec-4511-bef0-60c7300b2060",
+      "usedVariables": [
+        "_tenant",
+        "_subscription",
+        "_model"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let _CompareUsage=(FoundryUsageMinuteCostV1(startofday(now()+8h)-8h-14d, now())\n| project TimeGenerated=todatetime(column_ifexists(\"Timestamp\", column_ifexists(\"TimeGenerated\", datetime(null)))), TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ResourceId=tostring(column_ifexists(\"ResourceId\", \"\")), ResourceName=tostring(column_ifexists(\"ResourceName\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\"))), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), Deployment=tostring(column_ifexists(\"DeploymentName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), InputTokens=tolong(column_ifexists(\"InputTokens\", long(null))), OutputTokens=tolong(column_ifexists(\"OutputTokens\", long(null))), TotalTokens=tolong(column_ifexists(\"TotalTokens\", long(null))), NativeUSD=todouble(column_ifexists(\"NativeCostUSD\", real(null))), Ambiguous=tolong(column_ifexists(\"AmbiguousMetrics\", long(null))), EngineUSD=todouble(column_ifexists(\"EstimatedCostUSD\", real(null))), EngineSource=tostring(column_ifexists(\"CostSource\", \"\"))\n| where isnotnull(TimeGenerated) and TimeGenerated >= startofday(now()+8h)-8h-14d and TimeGenerated < now()\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isempty(_model) or ModelName in (_model)\n| extend NativeValid=Ambiguous == 0 and isnotnull(NativeUSD) and (NativeUSD > 0 or (NativeUSD == 0 and TotalTokens == 0))\n| extend EngineValid=Ambiguous == 0 and isnotnull(EngineUSD) and EngineUSD >= 0 and EngineSource in (\"NativeEstimatedCost\", \"RetailUncachedEstimate\")\n| extend EstimatedUSD=case(NativeValid, NativeUSD, EngineValid, EngineUSD, real(null)), CostStatus=case(Ambiguous > 0, \"ReviewRequired\", NativeValid, \"NativeEstimatedCost\", EngineValid, EngineSource, \"Unpriced\")\n| extend LocalTime=TimeGenerated+8h, Model=iff(isempty(ModelName),\"未提供模型\",ModelName), IsPriced=isnotnull(EstimatedUSD)\n| extend UnpricedTokens=iff(IsPriced, long(0), TotalTokens)\n| project TimeGenerated, LocalTime, TenantId, SubscriptionId, ResourceId, ResourceName, Region, Model, Deployment, ModelVersion, ModelProvider, DeploymentSKU, InputTokens, OutputTokens, TotalTokens, EstimatedUSD, CostStatus, IsPriced, UnpricedTokens);\nlet dayStart=startofday(now()+8h)-8h;\nlet W=_CompareUsage | where TimeGenerated>=dayStart-14d and TimeGenerated<dayStart\n| extend Recent=TimeGenerated>=dayStart-7d\n| summarize Rows=count(), Known=countif(isnotnull(TotalTokens)), N=sum(TotalTokens)\n    by Day=startofday(LocalTime), Recent\n| extend PlotDay=iff(Recent,Day,Day+7d), Tokens=iff(Known==Rows,N,long(null));\nrange PlotDay from (dayStart+8h-7d) to (dayStart+8h-1d) step 1d\n| join kind=leftouter W on PlotDay\n| summarize ['近七日']=maxif(Tokens,Recent==true), ['前七日']=maxif(Tokens,Recent==false) by PlotDay\n| project ['日期（北京）']=PlotDay, ['近七日'], ['前七日']\n| order by ['日期（北京）'] asc",
+      "id": "c67f7978-5fe1-4052-9be0-403a7c56ffe2",
+      "usedVariables": [
+        "_tenant",
+        "_subscription",
+        "_model"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let _CompareUsage=(FoundryUsageMinuteCostV1(startofday(now()+8h)-8h-14d, now())\n| project TimeGenerated=todatetime(column_ifexists(\"Timestamp\", column_ifexists(\"TimeGenerated\", datetime(null)))), TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ResourceId=tostring(column_ifexists(\"ResourceId\", \"\")), ResourceName=tostring(column_ifexists(\"ResourceName\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\"))), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), Deployment=tostring(column_ifexists(\"DeploymentName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), InputTokens=tolong(column_ifexists(\"InputTokens\", long(null))), OutputTokens=tolong(column_ifexists(\"OutputTokens\", long(null))), TotalTokens=tolong(column_ifexists(\"TotalTokens\", long(null))), NativeUSD=todouble(column_ifexists(\"NativeCostUSD\", real(null))), Ambiguous=tolong(column_ifexists(\"AmbiguousMetrics\", long(null))), EngineUSD=todouble(column_ifexists(\"EstimatedCostUSD\", real(null))), EngineSource=tostring(column_ifexists(\"CostSource\", \"\"))\n| where isnotnull(TimeGenerated) and TimeGenerated >= startofday(now()+8h)-8h-14d and TimeGenerated < now()\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isempty(_model) or ModelName in (_model)\n| extend NativeValid=Ambiguous == 0 and isnotnull(NativeUSD) and (NativeUSD > 0 or (NativeUSD == 0 and TotalTokens == 0))\n| extend EngineValid=Ambiguous == 0 and isnotnull(EngineUSD) and EngineUSD >= 0 and EngineSource in (\"NativeEstimatedCost\", \"RetailUncachedEstimate\")\n| extend EstimatedUSD=case(NativeValid, NativeUSD, EngineValid, EngineUSD, real(null)), CostStatus=case(Ambiguous > 0, \"ReviewRequired\", NativeValid, \"NativeEstimatedCost\", EngineValid, EngineSource, \"Unpriced\")\n| extend LocalTime=TimeGenerated+8h, Model=iff(isempty(ModelName),\"未提供模型\",ModelName), IsPriced=isnotnull(EstimatedUSD)\n| extend UnpricedTokens=iff(IsPriced, long(0), TotalTokens)\n| project TimeGenerated, LocalTime, TenantId, SubscriptionId, ResourceId, ResourceName, Region, Model, Deployment, ModelVersion, ModelProvider, DeploymentSKU, InputTokens, OutputTokens, TotalTokens, EstimatedUSD, CostStatus, IsPriced, UnpricedTokens);\nlet dayStart=startofday(now()+8h)-8h;\nlet W=_CompareUsage | where TimeGenerated>=dayStart-14d and TimeGenerated<dayStart\n| extend Recent=TimeGenerated>=dayStart-7d\n| summarize Rows=count(), Known=countif(isnotnull(EstimatedUSD)), N=sum(EstimatedUSD)\n    by Day=startofday(LocalTime), Recent\n| extend PlotDay=iff(Recent,Day,Day+7d), Tokens=iff(Known==Rows,N,real(null));\nrange PlotDay from (dayStart+8h-7d) to (dayStart+8h-1d) step 1d\n| join kind=leftouter W on PlotDay\n| summarize ['近七日']=maxif(Tokens,Recent==true), ['前七日']=maxif(Tokens,Recent==false) by PlotDay\n| project ['日期（北京）']=PlotDay, ['近七日'], ['前七日']\n| order by ['日期（北京）'] asc",
+      "id": "390d69cc-dc05-49da-920f-6b3e9909ed4f",
+      "usedVariables": [
+        "_tenant",
+        "_subscription",
+        "_model"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let _CompareUsage=(FoundryUsageMinuteCostV1(startofday(now()+8h)-8h-14d, now())\n| project TimeGenerated=todatetime(column_ifexists(\"Timestamp\", column_ifexists(\"TimeGenerated\", datetime(null)))), TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ResourceId=tostring(column_ifexists(\"ResourceId\", \"\")), ResourceName=tostring(column_ifexists(\"ResourceName\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\"))), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), Deployment=tostring(column_ifexists(\"DeploymentName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), InputTokens=tolong(column_ifexists(\"InputTokens\", long(null))), OutputTokens=tolong(column_ifexists(\"OutputTokens\", long(null))), TotalTokens=tolong(column_ifexists(\"TotalTokens\", long(null))), NativeUSD=todouble(column_ifexists(\"NativeCostUSD\", real(null))), Ambiguous=tolong(column_ifexists(\"AmbiguousMetrics\", long(null))), EngineUSD=todouble(column_ifexists(\"EstimatedCostUSD\", real(null))), EngineSource=tostring(column_ifexists(\"CostSource\", \"\"))\n| where isnotnull(TimeGenerated) and TimeGenerated >= startofday(now()+8h)-8h-14d and TimeGenerated < now()\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isempty(_model) or ModelName in (_model)\n| extend NativeValid=Ambiguous == 0 and isnotnull(NativeUSD) and (NativeUSD > 0 or (NativeUSD == 0 and TotalTokens == 0))\n| extend EngineValid=Ambiguous == 0 and isnotnull(EngineUSD) and EngineUSD >= 0 and EngineSource in (\"NativeEstimatedCost\", \"RetailUncachedEstimate\")\n| extend EstimatedUSD=case(NativeValid, NativeUSD, EngineValid, EngineUSD, real(null)), CostStatus=case(Ambiguous > 0, \"ReviewRequired\", NativeValid, \"NativeEstimatedCost\", EngineValid, EngineSource, \"Unpriced\")\n| extend LocalTime=TimeGenerated+8h, Model=iff(isempty(ModelName),\"未提供模型\",ModelName), IsPriced=isnotnull(EstimatedUSD)\n| extend UnpricedTokens=iff(IsPriced, long(0), TotalTokens)\n| project TimeGenerated, LocalTime, TenantId, SubscriptionId, ResourceId, ResourceName, Region, Model, Deployment, ModelVersion, ModelProvider, DeploymentSKU, InputTokens, OutputTokens, TotalTokens, EstimatedUSD, CostStatus, IsPriced, UnpricedTokens);\nlet t=now(); let dayStart=startofday(t+8h)-8h;\n_CompareUsage\n| where (TimeGenerated>=dayStart and TimeGenerated<t) or (TimeGenerated>=dayStart-1d and TimeGenerated<t-1d)\n| extend Current=TimeGenerated>=dayStart\n| extend PlotTime=iff(Current,LocalTime,LocalTime+1d)\n| summarize Rows=count(), Known=countif(isnotnull(TotalTokens)), N=sum(TotalTokens) by Hour=bin(PlotTime,1h), Current\n| extend V=iff(Known==Rows,N,long(null))\n| summarize ['今日']=maxif(V,Current==true), ['昨日同期']=maxif(V,Current==false) by Hour\n| project ['北京時間']=Hour, ['今日'], ['昨日同期']\n| order by ['北京時間'] asc",
+      "id": "6e57fd87-5cf3-4c6a-9b9f-2c96c4c6e75a",
+      "usedVariables": [
+        "_tenant",
+        "_subscription",
+        "_model"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let _CompareUsage=(FoundryUsageMinuteCostV1(startofday(now()+8h)-8h-14d, now())\n| project TimeGenerated=todatetime(column_ifexists(\"Timestamp\", column_ifexists(\"TimeGenerated\", datetime(null)))), TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ResourceId=tostring(column_ifexists(\"ResourceId\", \"\")), ResourceName=tostring(column_ifexists(\"ResourceName\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\"))), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), Deployment=tostring(column_ifexists(\"DeploymentName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), InputTokens=tolong(column_ifexists(\"InputTokens\", long(null))), OutputTokens=tolong(column_ifexists(\"OutputTokens\", long(null))), TotalTokens=tolong(column_ifexists(\"TotalTokens\", long(null))), NativeUSD=todouble(column_ifexists(\"NativeCostUSD\", real(null))), Ambiguous=tolong(column_ifexists(\"AmbiguousMetrics\", long(null))), EngineUSD=todouble(column_ifexists(\"EstimatedCostUSD\", real(null))), EngineSource=tostring(column_ifexists(\"CostSource\", \"\"))\n| where isnotnull(TimeGenerated) and TimeGenerated >= startofday(now()+8h)-8h-14d and TimeGenerated < now()\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isempty(_model) or ModelName in (_model)\n| extend NativeValid=Ambiguous == 0 and isnotnull(NativeUSD) and (NativeUSD > 0 or (NativeUSD == 0 and TotalTokens == 0))\n| extend EngineValid=Ambiguous == 0 and isnotnull(EngineUSD) and EngineUSD >= 0 and EngineSource in (\"NativeEstimatedCost\", \"RetailUncachedEstimate\")\n| extend EstimatedUSD=case(NativeValid, NativeUSD, EngineValid, EngineUSD, real(null)), CostStatus=case(Ambiguous > 0, \"ReviewRequired\", NativeValid, \"NativeEstimatedCost\", EngineValid, EngineSource, \"Unpriced\")\n| extend LocalTime=TimeGenerated+8h, Model=iff(isempty(ModelName),\"未提供模型\",ModelName), IsPriced=isnotnull(EstimatedUSD)\n| extend UnpricedTokens=iff(IsPriced, long(0), TotalTokens)\n| project TimeGenerated, LocalTime, TenantId, SubscriptionId, ResourceId, ResourceName, Region, Model, Deployment, ModelVersion, ModelProvider, DeploymentSKU, InputTokens, OutputTokens, TotalTokens, EstimatedUSD, CostStatus, IsPriced, UnpricedTokens);\nlet t=now(); let hourStart=bin(t,1h);\n_CompareUsage\n| where (TimeGenerated>=hourStart and TimeGenerated<t) or (TimeGenerated>=hourStart-1h and TimeGenerated<t-1h)\n| extend Current=TimeGenerated>=hourStart\n| extend PlotTime=iff(Current,LocalTime,LocalTime+1h)\n| summarize Rows=count(), Known=countif(isnotnull(TotalTokens)), N=sum(TotalTokens) by Minute=bin(PlotTime,1m), Current\n| extend V=iff(Known==Rows,N,long(null))\n| summarize ['本小時']=maxif(V,Current==true), ['上小時同期']=maxif(V,Current==false) by Minute\n| project ['北京時間']=Minute, ['本小時'], ['上小時同期']\n| order by ['北京時間'] asc",
+      "id": "dbee3568-a492-440a-9698-541c11ca366e",
+      "usedVariables": [
+        "_tenant",
+        "_subscription",
+        "_model"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let _CompareUsage=(FoundryUsageMinuteCostV1(startofday(now()+8h)-8h-14d, now())\n| project TimeGenerated=todatetime(column_ifexists(\"Timestamp\", column_ifexists(\"TimeGenerated\", datetime(null)))), TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ResourceId=tostring(column_ifexists(\"ResourceId\", \"\")), ResourceName=tostring(column_ifexists(\"ResourceName\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\"))), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), Deployment=tostring(column_ifexists(\"DeploymentName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), InputTokens=tolong(column_ifexists(\"InputTokens\", long(null))), OutputTokens=tolong(column_ifexists(\"OutputTokens\", long(null))), TotalTokens=tolong(column_ifexists(\"TotalTokens\", long(null))), NativeUSD=todouble(column_ifexists(\"NativeCostUSD\", real(null))), Ambiguous=tolong(column_ifexists(\"AmbiguousMetrics\", long(null))), EngineUSD=todouble(column_ifexists(\"EstimatedCostUSD\", real(null))), EngineSource=tostring(column_ifexists(\"CostSource\", \"\"))\n| where isnotnull(TimeGenerated) and TimeGenerated >= startofday(now()+8h)-8h-14d and TimeGenerated < now()\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isempty(_model) or ModelName in (_model)\n| extend NativeValid=Ambiguous == 0 and isnotnull(NativeUSD) and (NativeUSD > 0 or (NativeUSD == 0 and TotalTokens == 0))\n| extend EngineValid=Ambiguous == 0 and isnotnull(EngineUSD) and EngineUSD >= 0 and EngineSource in (\"NativeEstimatedCost\", \"RetailUncachedEstimate\")\n| extend EstimatedUSD=case(NativeValid, NativeUSD, EngineValid, EngineUSD, real(null)), CostStatus=case(Ambiguous > 0, \"ReviewRequired\", NativeValid, \"NativeEstimatedCost\", EngineValid, EngineSource, \"Unpriced\")\n| extend LocalTime=TimeGenerated+8h, Model=iff(isempty(ModelName),\"未提供模型\",ModelName), IsPriced=isnotnull(EstimatedUSD)\n| extend UnpricedTokens=iff(IsPriced, long(0), TotalTokens)\n| project TimeGenerated, LocalTime, TenantId, SubscriptionId, ResourceId, ResourceName, Region, Model, Deployment, ModelVersion, ModelProvider, DeploymentSKU, InputTokens, OutputTokens, TotalTokens, EstimatedUSD, CostStatus, IsPriced, UnpricedTokens);\nlet t=now();\nlet dayStart=startofday(t+8h)-8h;\nlet hourStart=bin(t,1h);\nlet Windows=union\n    (print Sort=1, Comparison=\"近七日 vs 前七日\", CurrentStart=dayStart-7d, CurrentEnd=dayStart, PreviousStart=dayStart-14d, PreviousEnd=dayStart-7d),\n    (print Sort=2, Comparison=\"今日 vs 昨日同期\", CurrentStart=dayStart, CurrentEnd=t, PreviousStart=dayStart-1d, PreviousEnd=t-1d),\n    (print Sort=3, Comparison=\"本小時 vs 上小時同期\", CurrentStart=hourStart, CurrentEnd=t, PreviousStart=hourStart-1h, PreviousEnd=t-1h);\nlet U=(_CompareUsage | extend JoinKey=1);\nWindows\n| extend JoinKey=1\n| join kind=leftouter U on JoinKey\n| extend InCurrent=isnotnull(TimeGenerated) and TimeGenerated>=CurrentStart and TimeGenerated<CurrentEnd,\n    InPrevious=isnotnull(TimeGenerated) and TimeGenerated>=PreviousStart and TimeGenerated<PreviousEnd\n| summarize CR=countif(InCurrent), PR=countif(InPrevious),\n    CK=countif(InCurrent and isnotnull(TotalTokens)), PK=countif(InPrevious and isnotnull(TotalTokens)),\n    CT=sumif(TotalTokens,InCurrent), PT=sumif(TotalTokens,InPrevious),\n    CC=countif(InCurrent and isnotnull(EstimatedUSD)), PC=countif(InPrevious and isnotnull(EstimatedUSD)),\n    CE=sumif(EstimatedUSD,InCurrent), PE=sumif(EstimatedUSD,InPrevious)\n    by Sort, Comparison, CurrentStart, CurrentEnd, PreviousStart, PreviousEnd\n| extend CurrentTokens=iff(CR>0 and CK==CR,CT,long(null)), PreviousTokens=iff(PR>0 and PK==PR,PT,long(null)),\n    CurrentCost=iff(CR>0 and CC==CR,CE,real(null)), PreviousCost=iff(PR>0 and PC==PR,PE,real(null))\n| extend TokenChange=CurrentTokens-PreviousTokens,\n    ChangePct=iff(PreviousTokens>0,round(100.0*(CurrentTokens-PreviousTokens)/PreviousTokens,2),real(null)),\n    CostChangePct=iff(PreviousCost>0,round(100.0*(CurrentCost-PreviousCost)/PreviousCost,2),real(null)),\n    ComparisonStatus=case(isnull(CurrentTokens) or isnull(PreviousTokens),\"無資料或資料不完整\",PreviousTokens==0 and CurrentTokens>0,\"前期為 0：新增用量\",PreviousTokens==0,\"兩期均為 0\", \"已比較觀測資料\")\n| order by Sort asc\n| project ['比較']=Comparison,\n    ['本期開始（北京）']=CurrentStart+8h, ['本期截止（北京）']=CurrentEnd+8h,\n    ['本期 Token']=CurrentTokens, ['前期 Token']=PreviousTokens, ['增減 Token']=TokenChange, ['增減 %']=ChangePct,\n    ['本期估算 USD']=round(CurrentCost,4), ['前期估算 USD']=round(PreviousCost,4), ['費用增減 %']=CostChangePct, ['狀態']=ComparisonStatus",
+      "id": "08e2f48b-ea02-4817-9e3c-dde38aae12f6",
+      "usedVariables": [
+        "_tenant",
+        "_subscription",
+        "_model"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let _Usage=(FoundryUsageMinuteCostV1(_startTime, _endTime)\n| project TimeGenerated=todatetime(column_ifexists(\"Timestamp\", column_ifexists(\"TimeGenerated\", datetime(null)))), TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ResourceId=tostring(column_ifexists(\"ResourceId\", \"\")), ResourceName=tostring(column_ifexists(\"ResourceName\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\"))), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), Deployment=tostring(column_ifexists(\"DeploymentName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), InputTokens=tolong(column_ifexists(\"InputTokens\", long(null))), OutputTokens=tolong(column_ifexists(\"OutputTokens\", long(null))), TotalTokens=tolong(column_ifexists(\"TotalTokens\", long(null))), NativeUSD=todouble(column_ifexists(\"NativeCostUSD\", real(null))), Ambiguous=tolong(column_ifexists(\"AmbiguousMetrics\", long(null))), EngineUSD=todouble(column_ifexists(\"EstimatedCostUSD\", real(null))), EngineSource=tostring(column_ifexists(\"CostSource\", \"\"))\n| where isnotnull(TimeGenerated) and TimeGenerated >= _startTime and TimeGenerated < _endTime\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isempty(_model) or ModelName in (_model)\n| extend NativeValid=Ambiguous == 0 and isnotnull(NativeUSD) and (NativeUSD > 0 or (NativeUSD == 0 and TotalTokens == 0))\n| extend EngineValid=Ambiguous == 0 and isnotnull(EngineUSD) and EngineUSD >= 0 and EngineSource in (\"NativeEstimatedCost\", \"RetailUncachedEstimate\")\n| extend EstimatedUSD=case(NativeValid, NativeUSD, EngineValid, EngineUSD, real(null)), CostStatus=case(Ambiguous > 0, \"ReviewRequired\", NativeValid, \"NativeEstimatedCost\", EngineValid, EngineSource, \"Unpriced\")\n| extend LocalTime=TimeGenerated+8h, Model=iff(isempty(ModelName),\"未提供模型\",ModelName), IsPriced=isnotnull(EstimatedUSD)\n| extend UnpricedTokens=iff(IsPriced, long(0), TotalTokens)\n| project TimeGenerated, LocalTime, TenantId, SubscriptionId, ResourceId, ResourceName, Region, Model, Deployment, ModelVersion, ModelProvider, DeploymentSKU, InputTokens, OutputTokens, TotalTokens, EstimatedUSD, CostStatus, IsPriced, UnpricedTokens);\n_Usage\n| summarize Rows=count(), Latest=max(TimeGenerated), Models=dcountif(Model,Model!=\"未提供模型\"), Unknown=countif(Model==\"未提供模型\"), Priced=countif(IsPriced), Total=sum(TotalTokens), KnownTokens=countif(isnotnull(TotalTokens)), Unpriced=sum(UnpricedTokens), Native=countif(CostStatus==\"NativeEstimatedCost\"), Retail=countif(CostStatus==\"RetailUncachedEstimate\")\n| project ['觀測紀錄']=Rows, ['最新事件（北京）']=Latest+8h, ['可辨識模型']=Models, ['缺模型紀錄']=Unknown, ['可估價紀錄']=Priced, ['原生費用紀錄']=Native, ['零售價估算紀錄']=Retail, ['未估價 Token']=Unpriced, ['價格覆蓋率 %']=iff(Total>0 and KnownTokens==Rows,round(100.0*(Total-Unpriced)/Total,2),real(null))",
+      "id": "64ba9fbd-cfe8-4ed9-86c6-d78ba11567cd",
+      "usedVariables": [
+        "_tenant",
+        "_subscription",
+        "_model",
+        "_startTime",
+        "_endTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let _Usage=(FoundryUsageMinuteCostV1(_startTime, _endTime)\n| project TimeGenerated=todatetime(column_ifexists(\"Timestamp\", column_ifexists(\"TimeGenerated\", datetime(null)))), TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ResourceId=tostring(column_ifexists(\"ResourceId\", \"\")), ResourceName=tostring(column_ifexists(\"ResourceName\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\"))), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), Deployment=tostring(column_ifexists(\"DeploymentName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), InputTokens=tolong(column_ifexists(\"InputTokens\", long(null))), OutputTokens=tolong(column_ifexists(\"OutputTokens\", long(null))), TotalTokens=tolong(column_ifexists(\"TotalTokens\", long(null))), NativeUSD=todouble(column_ifexists(\"NativeCostUSD\", real(null))), Ambiguous=tolong(column_ifexists(\"AmbiguousMetrics\", long(null))), EngineUSD=todouble(column_ifexists(\"EstimatedCostUSD\", real(null))), EngineSource=tostring(column_ifexists(\"CostSource\", \"\"))\n| where isnotnull(TimeGenerated) and TimeGenerated >= _startTime and TimeGenerated < _endTime\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isempty(_model) or ModelName in (_model)\n| extend NativeValid=Ambiguous == 0 and isnotnull(NativeUSD) and (NativeUSD > 0 or (NativeUSD == 0 and TotalTokens == 0))\n| extend EngineValid=Ambiguous == 0 and isnotnull(EngineUSD) and EngineUSD >= 0 and EngineSource in (\"NativeEstimatedCost\", \"RetailUncachedEstimate\")\n| extend EstimatedUSD=case(NativeValid, NativeUSD, EngineValid, EngineUSD, real(null)), CostStatus=case(Ambiguous > 0, \"ReviewRequired\", NativeValid, \"NativeEstimatedCost\", EngineValid, EngineSource, \"Unpriced\")\n| extend LocalTime=TimeGenerated+8h, Model=iff(isempty(ModelName),\"未提供模型\",ModelName), IsPriced=isnotnull(EstimatedUSD)\n| extend UnpricedTokens=iff(IsPriced, long(0), TotalTokens)\n| project TimeGenerated, LocalTime, TenantId, SubscriptionId, ResourceId, ResourceName, Region, Model, Deployment, ModelVersion, ModelProvider, DeploymentSKU, InputTokens, OutputTokens, TotalTokens, EstimatedUSD, CostStatus, IsPriced, UnpricedTokens);\n_Usage\n| summarize Records=count(), Total=sum(TotalTokens), Priced=countif(IsPriced), Unpriced=sum(UnpricedTokens), Known=sum(EstimatedUSD), Status=make_set(CostStatus,10) by TenantId, SubscriptionId, ResourceId, Model, Deployment, ModelVersion\n| project TenantId, ['訂閱']=SubscriptionId, Model, Deployment, ModelVersion, Records, Total, ['未估價 Token']=Unpriced, ['已知 USD']=iff(Priced>0,round(Known,6),real(null)), ['狀態']=strcat_array(Status,\"；\"), ResourceId\n| order by Total desc",
+      "id": "16e61b72-a82f-43a6-8262-f5c0cd836600",
+      "usedVariables": [
+        "_tenant",
+        "_subscription",
+        "_model",
+        "_startTime",
+        "_endTime"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let M=(FoundryModelInventory()\n| project TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\")))\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isempty(_model) or ModelName in (_model)\n| where isnotempty(ModelName)\n| distinct ModelName, ModelVersion, ModelProvider, DeploymentSKU, Region\n| extend ProviderKey=tolower(ModelProvider), RegionKey=Region, ModelKey=replace_regex(tolower(ModelName), @\"[^a-z0-9]\", \"\")\n| extend ModelKey=iff(ProviderKey==\"openai\",replace_regex(ModelKey,@\"^gpt\",\"\"),ModelKey));\nlet P=(FoundryPublishedRetailPrices()\n| project productName=tostring(column_ifexists(\"productName\", \"\")), skuName=tostring(column_ifexists(\"skuName\", \"\")), armSkuName=tostring(column_ifexists(\"armSkuName\", \"\")), meterName=tostring(column_ifexists(\"meterName\", \"\")), meterId=tostring(column_ifexists(\"meterId\", \"\")), productId=tostring(column_ifexists(\"productId\", \"\")), skuId=tostring(column_ifexists(\"skuId\", \"\")), armRegionName=tolower(tostring(column_ifexists(\"armRegionName\", \"\"))), currencyCode=tostring(column_ifexists(\"currencyCode\", \"\")), unitOfMeasure=tostring(column_ifexists(\"unitOfMeasure\", \"\")), retailPrice=todouble(column_ifexists(\"retailPrice\", real(null))), tierMinimumUnits=todouble(column_ifexists(\"tierMinimumUnits\", real(null))), effectiveStartDate=todatetime(column_ifexists(\"effectiveStartDate\", datetime(null))), PriceType=tostring(column_ifexists(\"type\", \"\")), RetrievedAt=todatetime(column_ifexists(\"RetrievedAt\", datetime(null))), RefreshRunId=tostring(column_ifexists(\"RefreshRunId\", \"\"))\n| extend USDPer1MToken=case(currencyCode == \"USD\" and PriceType == \"Consumption\" and meterName contains \"Tokens\" and unitOfMeasure == \"1M\",retailPrice,currencyCode == \"USD\" and PriceType == \"Consumption\" and meterName contains \"Tokens\" and unitOfMeasure == \"1K\",retailPrice*1000.0,real(null))\n| distinct *\n| where isnotnull(USDPer1MToken) and tierMinimumUnits==0 and effectiveStartDate<=now()\n| extend ProviderKey=case(productName startswith \"Azure OpenAI\", \"openai\", productName == \"Azure Kimi\", \"moonshotai\", productName in (\"MAI Models\", \"Azure Phi Models\"), \"microsoft\", \"\")\n| where isnotempty(ProviderKey)\n| extend RegionKey=armRegionName, MeterText=replace_regex(tolower(meterName), @\"\\s+((1m|1k)\\s+)?tokens$\", \"\")\n| extend MeterKey=replace_regex(MeterText,@\"[^a-z0-9]\", \"\")\n| extend MeterKey=iff(ProviderKey==\"openai\",replace_regex(MeterKey,@\"^gpt\", \"\"),MeterKey)\n| extend ModelKey=extract(@\"^(.+?)(shortco|longco|shco|loco)?(cdinp|cchdinpt|ccchdinp|cachedinput|inpcchd|inptcchd|inp|inpt|input|opt|outpt|out|output)(std|standard)?(gl|glbl|global)$\",1,MeterKey), ContextCode=extract(@\"(shortco|longco|shco|loco)(cdinp|cchdinpt|ccchdinp|cachedinput|inpcchd|inptcchd|inp|inpt|input|opt|outpt|out|output)(std|standard)?(gl|glbl|global)$\",1,MeterKey), TokenCode=extract(@\"(cdinp|cchdinpt|ccchdinp|cachedinput|inpcchd|inptcchd|inp|inpt|input|opt|outpt|out|output)(std|standard)?(gl|glbl|global)$\",1,MeterKey)\n| where isnotempty(ModelKey)\n| extend ContextType=case(ContextCode in (\"shortco\",\"shco\"),\"Short\",ContextCode in (\"longco\",\"loco\"),\"Long\",\"Unspecified\"), TokenType=case(TokenCode in (\"cdinp\",\"cchdinpt\",\"ccchdinp\",\"cachedinput\",\"inpcchd\",\"inptcchd\"),\"CachedInput\",TokenCode in (\"inp\",\"inpt\",\"input\"),\"Input\",TokenCode in (\"opt\",\"outpt\",\"out\",\"output\"),\"Output\",\"Unknown\")\n| extend DeploymentSKU=\"GlobalStandard\"\n| project ProviderKey,RegionKey,ModelKey,DeploymentSKU,ContextType,TokenType,PricePerMillion=USDPer1MToken,meterName,effectiveStartDate,meterId\n| distinct *);\nM\n| join kind=leftouter P on ProviderKey, RegionKey, ModelKey, DeploymentSKU\n| extend MatchStatus=iff(isempty(meterName),\"PricingMissing\",\"CandidateOnly\")\n| project ModelName, ModelVersion, ModelProvider, DeploymentSKU, Region, ContextType, TokenType, PricePerMillion, meterName, effectiveStartDate, MatchStatus\n| project ModelName, ModelVersion, ModelProvider, DeploymentSKU, Region, ContextType, TokenType, PricePerMillion, meterName, MatchStatus\n| order by ModelName asc, Region asc",
+      "id": "9a663eb4-d591-4d94-aa04-12c18834a97a",
+      "usedVariables": [
+        "_tenant",
+        "_subscription",
+        "_model"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let _PriceCatalogue=(FoundryPublishedRetailPrices()\n| project productName=tostring(column_ifexists(\"productName\", \"\")), skuName=tostring(column_ifexists(\"skuName\", \"\")), armSkuName=tostring(column_ifexists(\"armSkuName\", \"\")), meterName=tostring(column_ifexists(\"meterName\", \"\")), meterId=tostring(column_ifexists(\"meterId\", \"\")), productId=tostring(column_ifexists(\"productId\", \"\")), skuId=tostring(column_ifexists(\"skuId\", \"\")), armRegionName=tolower(tostring(column_ifexists(\"armRegionName\", \"\"))), currencyCode=tostring(column_ifexists(\"currencyCode\", \"\")), unitOfMeasure=tostring(column_ifexists(\"unitOfMeasure\", \"\")), retailPrice=todouble(column_ifexists(\"retailPrice\", real(null))), tierMinimumUnits=todouble(column_ifexists(\"tierMinimumUnits\", real(null))), effectiveStartDate=todatetime(column_ifexists(\"effectiveStartDate\", datetime(null))), PriceType=tostring(column_ifexists(\"type\", \"\")), RetrievedAt=todatetime(column_ifexists(\"RetrievedAt\", datetime(null))), RefreshRunId=tostring(column_ifexists(\"RefreshRunId\", \"\"))\n| extend USDPer1MToken=case(currencyCode == \"USD\" and PriceType == \"Consumption\" and meterName contains \"Tokens\" and unitOfMeasure == \"1M\",retailPrice,currencyCode == \"USD\" and PriceType == \"Consumption\" and meterName contains \"Tokens\" and unitOfMeasure == \"1K\",retailPrice*1000.0,real(null))\n| distinct *);\n_PriceCatalogue\n| where isempty(_priceProducts) or productName in (_priceProducts)\n| where isempty(_priceSKUs) or skuName in (_priceSKUs)\n| where isempty(_priceRegions) or armRegionName in (_priceRegions)\n| project ['產品系列']=productName, ['SKU']=skuName, ['ARM SKU']=armSkuName, ['Meter']=meterName, ['地區']=armRegionName, ['幣別']=currencyCode, ['原始單位']=unitOfMeasure, ['原始價格']=retailPrice, ['USD／百萬 Token']=USDPer1MToken, ['階梯起始']=tierMinimumUnits, ['生效日']=effectiveStartDate, ['計價類型']=PriceType, ['採集時間']=RetrievedAt, meterId, productId, skuId\n| order by ['產品系列'] asc, ['SKU'] asc, ['地區'] asc",
+      "id": "7e0289b7-53d7-4a65-8fdf-0c87c87b42cc",
+      "usedVariables": [
+        "_priceProducts",
+        "_priceSKUs",
+        "_priceRegions"
+      ]
+    },
+    {
+      "dataSource": {
+        "kind": "inline",
+        "dataSourceId": "41511508-db53-4f88-a817-91d8fc022dd2"
+      },
+      "text": "let M=(FoundryModelInventory()\n| project TenantId=tostring(column_ifexists(\"TenantId\", \"\")), SubscriptionId=tostring(column_ifexists(\"SubscriptionId\", \"\")), ModelName=tostring(column_ifexists(\"ModelName\", \"\")), ModelVersion=tostring(column_ifexists(\"ModelVersion\", \"\")), ModelProvider=tostring(column_ifexists(\"ModelProvider\", \"\")), DeploymentSKU=tostring(column_ifexists(\"DeploymentSKU\", \"\")), Region=tolower(tostring(column_ifexists(\"Region\", \"\")))\n| where isempty(_tenant) or TenantId in (_tenant)\n| where isempty(_subscription) or SubscriptionId in (_subscription)\n| where isempty(_model) or ModelName in (_model)\n| where isnotempty(ModelName)\n| distinct ModelName, ModelVersion, ModelProvider, DeploymentSKU, Region\n| extend ProviderKey=tolower(ModelProvider), RegionKey=Region, ModelKey=replace_regex(tolower(ModelName), @\"[^a-z0-9]\", \"\")\n| extend ModelKey=iff(ProviderKey==\"openai\",replace_regex(ModelKey,@\"^gpt\",\"\"),ModelKey));\nlet P=(FoundryPublishedRetailPrices()\n| project productName=tostring(column_ifexists(\"productName\", \"\")), skuName=tostring(column_ifexists(\"skuName\", \"\")), armSkuName=tostring(column_ifexists(\"armSkuName\", \"\")), meterName=tostring(column_ifexists(\"meterName\", \"\")), meterId=tostring(column_ifexists(\"meterId\", \"\")), productId=tostring(column_ifexists(\"productId\", \"\")), skuId=tostring(column_ifexists(\"skuId\", \"\")), armRegionName=tolower(tostring(column_ifexists(\"armRegionName\", \"\"))), currencyCode=tostring(column_ifexists(\"currencyCode\", \"\")), unitOfMeasure=tostring(column_ifexists(\"unitOfMeasure\", \"\")), retailPrice=todouble(column_ifexists(\"retailPrice\", real(null))), tierMinimumUnits=todouble(column_ifexists(\"tierMinimumUnits\", real(null))), effectiveStartDate=todatetime(column_ifexists(\"effectiveStartDate\", datetime(null))), PriceType=tostring(column_ifexists(\"type\", \"\")), RetrievedAt=todatetime(column_ifexists(\"RetrievedAt\", datetime(null))), RefreshRunId=tostring(column_ifexists(\"RefreshRunId\", \"\"))\n| extend USDPer1MToken=case(currencyCode == \"USD\" and PriceType == \"Consumption\" and meterName contains \"Tokens\" and unitOfMeasure == \"1M\",retailPrice,currencyCode == \"USD\" and PriceType == \"Consumption\" and meterName contains \"Tokens\" and unitOfMeasure == \"1K\",retailPrice*1000.0,real(null))\n| distinct *\n| where isnotnull(USDPer1MToken) and tierMinimumUnits==0 and effectiveStartDate<=now()\n| extend ProviderKey=case(productName startswith \"Azure OpenAI\", \"openai\", productName == \"Azure Kimi\", \"moonshotai\", productName in (\"MAI Models\", \"Azure Phi Models\"), \"microsoft\", \"\")\n| where isnotempty(ProviderKey)\n| extend RegionKey=armRegionName, MeterText=replace_regex(tolower(meterName), @\"\\s+((1m|1k)\\s+)?tokens$\", \"\")\n| extend MeterKey=replace_regex(MeterText,@\"[^a-z0-9]\", \"\")\n| extend MeterKey=iff(ProviderKey==\"openai\",replace_regex(MeterKey,@\"^gpt\", \"\"),MeterKey)\n| extend ModelKey=extract(@\"^(.+?)(shortco|longco|shco|loco)?(cdinp|cchdinpt|ccchdinp|cachedinput|inpcchd|inptcchd|inp|inpt|input|opt|outpt|out|output)(std|standard)?(gl|glbl|global)$\",1,MeterKey), ContextCode=extract(@\"(shortco|longco|shco|loco)(cdinp|cchdinpt|ccchdinp|cachedinput|inpcchd|inptcchd|inp|inpt|input|opt|outpt|out|output)(std|standard)?(gl|glbl|global)$\",1,MeterKey), TokenCode=extract(@\"(cdinp|cchdinpt|ccchdinp|cachedinput|inpcchd|inptcchd|inp|inpt|input|opt|outpt|out|output)(std|standard)?(gl|glbl|global)$\",1,MeterKey)\n| where isnotempty(ModelKey)\n| extend ContextType=case(ContextCode in (\"shortco\",\"shco\"),\"Short\",ContextCode in (\"longco\",\"loco\"),\"Long\",\"Unspecified\"), TokenType=case(TokenCode in (\"cdinp\",\"cchdinpt\",\"ccchdinp\",\"cachedinput\",\"inpcchd\",\"inptcchd\"),\"CachedInput\",TokenCode in (\"inp\",\"inpt\",\"input\"),\"Input\",TokenCode in (\"opt\",\"outpt\",\"out\",\"output\"),\"Output\",\"Unknown\")\n| extend DeploymentSKU=\"GlobalStandard\"\n| project ProviderKey,RegionKey,ModelKey,DeploymentSKU,ContextType,TokenType,PricePerMillion=USDPer1MToken,meterName,effectiveStartDate,meterId\n| distinct *);\nM\n| join kind=leftouter P on ProviderKey, RegionKey, ModelKey, DeploymentSKU\n| extend MatchStatus=iff(isempty(meterName),\"PricingMissing\",\"CandidateOnly\")\n| project ModelName, ModelVersion, ModelProvider, DeploymentSKU, Region, ContextType, TokenType, PricePerMillion, meterName, effectiveStartDate, MatchStatus\n| project ['模型']=ModelName, ['版本']=ModelVersion, ['供應商']=ModelProvider, ['部署 SKU']=DeploymentSKU, ['區域']=Region, ['上下文']=ContextType, ['計費項']=TokenType, ['候選 USD／百萬 Token']=PricePerMillion, ['Meter']=meterName, ['生效日']=effectiveStartDate, ['狀態']=MatchStatus\n| order by ['模型'] asc, ['區域'] asc",
+      "id": "ddb013c4-08f6-4a6e-9057-50a947cfa4a7",
+      "usedVariables": [
+        "_tenant",
+        "_subscription",
+        "_model"
+      ]
+    }
+  ],
+  "embeddedApps": [],
+  "autoRefresh": {
+    "enabled": false
+  }
+}

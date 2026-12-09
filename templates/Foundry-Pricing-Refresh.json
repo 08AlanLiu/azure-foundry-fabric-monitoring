@@ -1,0 +1,398 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "name": "InitializePricingURL",
+        "type": "SetVariable",
+        "dependsOn": [],
+        "policy": {
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "variableName": "NextPageURL",
+          "value": {
+            "value": "@concat(\n    '?api-version=2023-01-01-preview',\n    '&currencyCode=''USD''',\n    '&$filter=',\n    encodeUriComponent(\n        'serviceName eq ''Foundry Models'''\n    )\n)",
+            "type": "Expression"
+          }
+        }
+      },
+      {
+        "name": "UntilAllPrices",
+        "type": "Until",
+        "dependsOn": [
+          {
+            "activity": "InitializePricingURL",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@or(\n    empty(variables('NextPageURL')),\n    variables('PricingFailed')\n)",
+            "type": "Expression"
+          },
+          "activities": [
+            {
+              "name": "GetRetailPricePage",
+              "type": "WebActivity",
+              "dependsOn": [],
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 3,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "typeProperties": {
+                "method": "GET",
+                "headers": {},
+                "relativeUrl": {
+                  "value": "@variables('NextPageURL')",
+                  "type": "Expression"
+                }
+              },
+              "externalReferences": {
+                "connection": "{{PRICING_CONNECTION_ID}}"
+              }
+            },
+            {
+              "name": "SaveRetailPriceFirst500",
+              "type": "KustoQueryLanguage",
+              "dependsOn": [
+                {
+                  "activity": "GetRetailPricePage",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ],
+              "policy": {
+                "timeout": "0.00:10:00",
+                "retry": 3,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": false,
+                "exponentialRetry": true,
+                "maxRetryIntervalInSeconds": 3600
+              },
+              "typeProperties": {
+                "command": {
+                  "value": "@concat(\n    '.append FoundryRetailPricingRaw <| ',\n    'FoundryPrepareRetailPrices(',\n    'base64_decode_tostring(\"',\n    base64(\n        string(\n            take(\n                activity('GetRetailPricePage').output.Items,\n                500\n            )\n        )\n    ),\n    '\"),\"',\n    pipeline().RunId,\n    '\")'\n)",
+                  "type": "Expression"
+                },
+                "commandTimeout": "00:05:00"
+              },
+              "linkedService": {
+                "name": "FoundryMonitoring",
+                "objectId": "{{KQL_OBJECT_ID}}",
+                "properties": {
+                  "annotations": [],
+                  "type": "KustoDatabase",
+                  "typeProperties": {
+                    "workspaceId": "{{WORKSPACE_ID}}",
+                    "endpoint": "{{QUERY_URI}}",
+                    "database": "{{KQL_DATABASE_REFERENCE}}"
+                  }
+                }
+              }
+            },
+            {
+              "name": "HasRemainingPrices",
+              "type": "IfCondition",
+              "dependsOn": [
+                {
+                  "activity": "SaveRetailPriceFirst500",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ],
+              "typeProperties": {
+                "expression": {
+                  "value": "@greater(\n    length(activity('GetRetailPricePage').output.Items),\n    500\n)",
+                  "type": "Expression"
+                },
+                "ifFalseActivities": [],
+                "ifTrueActivities": [
+                  {
+                    "name": "SaveRemainingPrices",
+                    "type": "KustoQueryLanguage",
+                    "dependsOn": [],
+                    "policy": {
+                      "timeout": "0.12:00:00",
+                      "retry": 3,
+                      "retryIntervalInSeconds": 30,
+                      "secureOutput": false,
+                      "secureInput": false,
+                      "exponentialRetry": true,
+                      "maxRetryIntervalInSeconds": 3600
+                    },
+                    "typeProperties": {
+                      "command": {
+                        "value": "@concat(\n    '.append FoundryRetailPricingRaw <| ',\n    'FoundryPrepareRetailPrices(',\n    'base64_decode_tostring(\"',\n    base64(\n        string(\n            skip(\n                activity('GetRetailPricePage').output.Items,\n                500\n            )\n        )\n    ),\n    '\"),\"',\n    pipeline().RunId,\n    '\")'\n)",
+                        "type": "Expression"
+                      },
+                      "commandTimeout": "00:20:00"
+                    },
+                    "linkedService": {
+                      "name": "FoundryMonitoring",
+                      "objectId": "{{KQL_OBJECT_ID}}",
+                      "properties": {
+                        "annotations": [],
+                        "type": "KustoDatabase",
+                        "typeProperties": {
+                          "workspaceId": "{{WORKSPACE_ID}}",
+                          "endpoint": "{{QUERY_URI}}",
+                          "database": "{{KQL_DATABASE_REFERENCE}}"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "name": "SetNextPageURL",
+              "type": "SetVariable",
+              "dependsOn": [
+                {
+                  "activity": "HasRemainingPrices",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ],
+              "policy": {
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "typeProperties": {
+                "variableName": "NextPageURL",
+                "value": {
+                  "value": "@replace(\n    replace(\n        coalesce(\n            activity('GetRetailPricePage').output.NextPageLink,\n            ''\n        ),\n        'https://prices.azure.com:443/api/retail/prices',\n        ''\n    ),\n    'https://prices.azure.com/api/retail/prices',\n    ''\n)",
+                  "type": "Expression"
+                }
+              }
+            },
+            {
+              "name": "FailGetPage",
+              "type": "SetVariable",
+              "dependsOn": [
+                {
+                  "activity": "GetRetailPricePage",
+                  "dependencyConditions": [
+                    "Failed"
+                  ]
+                }
+              ],
+              "policy": {
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "typeProperties": {
+                "variableName": "PricingFailed",
+                "value": {
+                  "value": "@bool('true')",
+                  "type": "Expression"
+                }
+              }
+            },
+            {
+              "name": "FailSaveFirst500",
+              "type": "SetVariable",
+              "dependsOn": [
+                {
+                  "activity": "SaveRetailPriceFirst500",
+                  "dependencyConditions": [
+                    "Failed"
+                  ]
+                }
+              ],
+              "policy": {
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "typeProperties": {
+                "variableName": "PricingFailed",
+                "value": {
+                  "value": "@bool('true')",
+                  "type": "Expression"
+                }
+              }
+            },
+            {
+              "name": "FailRemainingPrices",
+              "type": "SetVariable",
+              "dependsOn": [
+                {
+                  "activity": "HasRemainingPrices",
+                  "dependencyConditions": [
+                    "Failed"
+                  ]
+                }
+              ],
+              "policy": {
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "typeProperties": {
+                "variableName": "PricingFailed",
+                "value": {
+                  "value": "@bool('true')",
+                  "type": "Expression"
+                }
+              }
+            },
+            {
+              "name": "FailSetNextPage",
+              "type": "SetVariable",
+              "dependsOn": [
+                {
+                  "activity": "SetNextPageURL",
+                  "dependencyConditions": [
+                    "Failed"
+                  ]
+                }
+              ],
+              "policy": {
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "typeProperties": {
+                "variableName": "PricingFailed",
+                "value": {
+                  "value": "@bool('true')",
+                  "type": "Expression"
+                }
+              }
+            }
+          ],
+          "timeout": "0.01:00:00"
+        }
+      },
+      {
+        "name": "ValidatePricingBatch",
+        "type": "Lookup",
+        "dependsOn": [
+          {
+            "activity": "UntilAllPrices",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.00:10:00",
+          "retry": 3,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "source": {
+            "type": "KustoDatabaseSource",
+            "query": {
+              "value": "@concat(\n    'FoundryRetailPricingRaw ',\n    '| where RefreshRunId == \"',\n    pipeline().RunId,\n    '\" | summarize ',\n    'PriceRecords=count(),',\n    'Products=dcount(productName),',\n    'Regions=dcount(armRegionName),',\n    'InvalidRecords=countif(',\n    'isempty(meterId) or ',\n    'isnull(retailPrice) or ',\n    'retailPrice < 0 or ',\n    'currencyCode != \"USD\" or ',\n    'serviceName != \"Foundry Models\")'\n)",
+              "type": "Expression"
+            },
+            "queryTimeout": "01:00:00",
+            "noTruncation": true
+          },
+          "datasetSettings": {
+            "annotations": [],
+            "linkedService": {
+              "name": "FoundryMonitoring",
+              "properties": {
+                "annotations": [],
+                "type": "KustoDatabase",
+                "typeProperties": {
+                  "workspaceId": "{{WORKSPACE_ID}}",
+                  "endpoint": "{{QUERY_URI}}",
+                  "database": "{{KQL_DATABASE_REFERENCE}}"
+                }
+              }
+            },
+            "type": "KustoDatabaseTable",
+            "schema": [],
+            "typeProperties": {}
+          }
+        }
+      },
+      {
+        "name": "CheckPricingSuccess",
+        "type": "IfCondition",
+        "dependsOn": [
+          {
+            "activity": "ValidatePricingBatch",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "expression": {
+            "value": "@and(\n    and(\n        equals(variables('PricingFailed'),false),\n        empty(variables('NextPageURL'))\n    ),\n    and(\n        greater(\n            int(activity('ValidatePricingBatch').output.firstRow.PriceRecords),\n            0\n        ),\n        equals(\n            int(activity('ValidatePricingBatch').output.firstRow.InvalidRecords),\n            0\n        )\n    )\n)",
+            "type": "Expression"
+          },
+          "ifFalseActivities": [
+            {
+              "name": "FailPricingRefresh",
+              "type": "Fail",
+              "dependsOn": [],
+              "typeProperties": {
+                "message": "Pricing refresh incomplete or invalid. Previous published prices retained.",
+                "errorCode": "PRICING_REFRESH_FAILED"
+              }
+            }
+          ],
+          "ifTrueActivities": [
+            {
+              "name": "PublishPricing",
+              "type": "KustoQueryLanguage",
+              "dependsOn": [],
+              "policy": {
+                "timeout": "0.12:00:00",
+                "retry": 3,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "typeProperties": {
+                "command": {
+                  "value": "@concat(\n    '.append FoundryPricingRefreshHistory <| ',\n    'FoundryRetailPricingRaw ',\n    '| where RefreshRunId == \"',\n    pipeline().RunId,\n    '\" | summarize ',\n    'PriceRecords=count(),',\n    'Products=dcount(productName),',\n    'Regions=dcount(armRegionName) ',\n    '| project ',\n    'RefreshRunId=\"',pipeline().RunId,'\",',\n    'PublishedAt=now(),',\n    'PriceRecords,Products,Regions,',\n    'Status=\"Published\"'\n)",
+                  "type": "Expression"
+                },
+                "commandTimeout": "00:20:00"
+              },
+              "linkedService": {
+                "name": "FoundryMonitoring",
+                "objectId": "{{KQL_OBJECT_ID}}",
+                "properties": {
+                  "annotations": [],
+                  "type": "KustoDatabase",
+                  "typeProperties": {
+                    "workspaceId": "{{WORKSPACE_ID}}",
+                    "endpoint": "{{QUERY_URI}}",
+                    "database": "{{KQL_DATABASE_REFERENCE}}"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "concurrency": 1,
+    "variables": {
+      "NextPageURL": {
+        "type": "String"
+      },
+      "PricingFailed": {
+        "type": "Boolean",
+        "defaultValue": false
+      }
+    }
+  }
+}

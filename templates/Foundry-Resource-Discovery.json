@@ -1,0 +1,185 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "name": "GetAllSubscriptionsARG",
+        "description": "Discover Azure authorized tenants",
+        "type": "WebActivity",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.00:10:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "relativeUrl": "/providers/Microsoft.ResourceGraph/resources?api-version=2024-04-01",
+          "body": {
+            "query": "ResourceContainers | where type =~ 'microsoft.resources/subscriptions' | where properties.state =~ 'Enabled' | project tenantId, subscriptionId, displayName=name, state=tostring(properties.state), id | order by tenantId asc, subscriptionId asc",
+            "options": {
+              "$top": 1000,
+              "resultFormat": "objectArray"
+            }
+          }
+        },
+        "externalReferences": {
+          "connection": "{{ARM_CONNECTION_ID}}"
+        }
+      },
+      {
+        "name": "GetFoundryResources",
+        "description": "Discover Azure authorized tenants",
+        "type": "WebActivity",
+        "dependsOn": [
+          {
+            "activity": "GetAllSubscriptionsARG",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.00:10:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "relativeUrl": "/providers/Microsoft.ResourceGraph/resources?api-version=2024-04-01",
+          "body": {
+            "query": "Resources | where type =~ 'microsoft.cognitiveservices/accounts' | where kind in~ ('OpenAI', 'AIServices') | project tenantId, subscriptionId, resourceGroup, name, location, kind, type, id | order by tenantId asc, subscriptionId asc, id asc",
+            "options": {
+              "$top": 1000,
+              "resultFormat": "objectArray"
+            }
+          }
+        },
+        "externalReferences": {
+          "connection": "{{ARM_CONNECTION_ID}}"
+        }
+      },
+      {
+        "name": "ForEachResource",
+        "type": "ForEach",
+        "dependsOn": [
+          {
+            "activity": "GetFoundryResources",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "items": {
+            "value": "@activity('GetFoundryResources').output.data",
+            "type": "Expression"
+          },
+          "batchCount": 10,
+          "activities": [
+            {
+              "name": "GetModelDeployments",
+              "type": "WebActivity",
+              "dependsOn": [],
+              "policy": {
+                "timeout": "0.00:10:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "typeProperties": {
+                "method": "GET",
+                "headers": {},
+                "relativeUrl": {
+                  "value": "@concat(     item().id,     '/deployments?api-version=2025-06-01' )",
+                  "type": "Expression"
+                }
+              },
+              "externalReferences": {
+                "connection": "{{ARM_CONNECTION_ID}}"
+              }
+            },
+            {
+              "name": "InvokeInventoryWriter",
+              "type": "ExecutePipeline",
+              "dependsOn": [
+                {
+                  "activity": "GetModelDeployments",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ],
+              "policy": {
+                "secureInput": false
+              },
+              "typeProperties": {
+                "pipeline": {
+                  "referenceName": "{{WRITER_ID}}",
+                  "type": "PipelineReference"
+                },
+                "waitOnCompletion": true,
+                "parameters": {
+                  "KQLCommand": {
+                    "value": "@concat(\n    '.append FoundryResourceInventory <| print ',\n    'CollectedAt=now(),',\n    'RunId=base64_decode_tostring(\"',\n    base64(pipeline().RunId),\n    '\"),',\n    'Resource=parse_json(base64_decode_tostring(\"',\n    base64(string(item())),\n    '\")),',\n    'Deployments=parse_json(base64_decode_tostring(\"',\n    base64(string(activity('GetModelDeployments').output.value)),\n    '\")),',\n    'IsComplete=false'\n)",
+                    "type": "Expression"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "PublishInventory",
+        "type": "KustoQueryLanguage",
+        "dependsOn": [
+          {
+            "activity": "ForEachResource",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.00:10:00",
+          "retry": 3,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "command": {
+            "value": "@concat(\n    '.append FoundryResourceInventory <| print ',\n    'CollectedAt=now(),',\n    'RunId=base64_decode_tostring(\"',\n    base64(pipeline().RunId),\n    '\"),',\n    'Resource=dynamic(null),',\n    'Deployments=dynamic([]),',\n    'IsComplete=true'\n)",
+            "type": "Expression"
+          },
+          "commandTimeout": "00:20:00"
+        },
+        "linkedService": {
+          "name": "FoundryMonitoring",
+          "objectId": "{{KQL_OBJECT_ID}}",
+          "properties": {
+            "annotations": [],
+            "type": "KustoDatabase",
+            "typeProperties": {
+              "workspaceId": "{{WORKSPACE_ID}}",
+              "endpoint": "{{QUERY_URI}}",
+              "database": "{{KQL_DATABASE_REFERENCE}}"
+            }
+          }
+        }
+      }
+    ],
+    "concurrency": 1
+  }
+}

@@ -1,0 +1,41 @@
+// Run each statement separately in FoundryMonitoring_queryset. Read only.
+.show tables
+
+.show functions
+
+.show table FoundryCollectionRaw policy retention
+
+.show table FoundryCollectionRaw policy caching
+
+let R=toscalar(FoundryResourceInventory | where IsComplete==true | top 1 by CollectedAt desc | project RunId);
+FoundryResourceInventory
+| where isnotempty(R) and RunId==R and IsComplete==false
+| extend ResourceId=tolower(tostring(Resource.id))
+| where isnotempty(ResourceId)
+| summarize arg_max(CollectedAt,*) by ResourceId
+| summarize Resources=count(),Tenants=dcount(tostring(Resource.tenantId)),Subscriptions=dcount(tostring(Resource.subscriptionId)),Deployments=sum(array_length(Deployments))
+
+FoundryPricingRefreshHistory
+| where Status=="Published"
+| top 1 by PublishedAt desc
+
+FoundryPublishedRetailPrices()
+| count
+
+FoundryRetailTokenPrices()
+| count
+
+FoundryCollectionRaw
+| where CollectedAt>ago(2h)
+| extend ResourceId=tolower(tostring(Resource.id))
+| summarize RawRows=count(),LastCollected=max(CollectedAt) by RunId,ResourceId
+| summarize RawRows=sum(RawRows),Resources=countif(isnotempty(ResourceId)),LastCollected=max(LastCollected) by RunId
+| order by LastCollected desc
+
+FoundryUsageMinuteCostV1(ago(24h),now())
+| summarize Rows=count(),Priced=countif(isnotnull(EstimatedCostUSD)),Tokens=sum(TotalTokens),KnownCost=sum(EstimatedCostUSD) by CostSource
+| extend KnownCostUSD=iff(Priced>0,KnownCost,real(null))
+| project-away KnownCost
+
+FoundryModelMeterMapping
+| summarize Records=count() by MappingStatus

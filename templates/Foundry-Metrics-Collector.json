@@ -1,0 +1,172 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "name": "LookupResourceInventory",
+        "type": "Lookup",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "source": {
+            "type": "KustoDatabaseSource",
+            "query": {
+              "value": "let LatestRun = toscalar(\n    FoundryResourceInventory\n    | where IsComplete == true\n    | top 1 by CollectedAt desc\n    | project RunId\n);\nFoundryResourceInventory\n| where RunId == LatestRun\n| where IsComplete == false\n| extend ResourceId = tolower(tostring(Resource.id))\n| where isnotempty(ResourceId)\n| summarize arg_max(CollectedAt, *) by ResourceId\n| project\n    ResourceId,\n    TenantId = tostring(Resource.tenantId),\n    SubscriptionId = tostring(Resource.subscriptionId),\n    ResourceName = tostring(Resource.name),\n    Region = tostring(Resource.location),\n    Kind = tostring(Resource.kind),\n    DeploymentCount = array_length(Deployments),\n    ResourceJson = tostring(Resource)\n| order by TenantId asc, ResourceId asc",
+              "type": "Expression"
+            },
+            "queryTimeout": "01:00:00",
+            "noTruncation": true
+          },
+          "firstRowOnly": false,
+          "datasetSettings": {
+            "annotations": [],
+            "linkedService": {
+              "name": "FoundryMonitoring",
+              "properties": {
+                "annotations": [],
+                "type": "KustoDatabase",
+                "typeProperties": {
+                  "workspaceId": "{{WORKSPACE_ID}}",
+                  "endpoint": "{{QUERY_URI}}",
+                  "database": "{{KQL_DATABASE_REFERENCE}}"
+                }
+              }
+            },
+            "type": "KustoDatabaseTable",
+            "schema": [],
+            "typeProperties": {}
+          }
+        }
+      },
+      {
+        "name": "ForEach1",
+        "type": "ForEach",
+        "dependsOn": [
+          {
+            "activity": "LookupResourceInventory",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "typeProperties": {
+          "items": {
+            "value": "@activity('LookupResourceInventory').output.value",
+            "type": "Expression"
+          },
+          "batchCount": 10,
+          "activities": [
+            {
+              "name": "GetCombinedMetrics",
+              "type": "WebActivity",
+              "dependsOn": [],
+              "policy": {
+                "timeout": "0.12:0:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 30,
+                "secureOutput": false,
+                "secureInput": false,
+                "exponentialRetry": true,
+                "maxRetryIntervalInSeconds": 3600
+              },
+              "typeProperties": {
+                "method": "GET",
+                "headers": {},
+                "relativeUrl": {
+                  "value": "@concat(     item().ResourceId,     '/providers/Microsoft.Insights/metrics',     '?api-version=2023-10-01',     '&metricnamespace=Microsoft.CognitiveServices/accounts',     '&metricnames=ProcessedPromptTokens,GeneratedTokens,TokenTransaction,InputTokens,OutputTokens,TotalTokens,FoundryModelEstimatedCost',     '&interval=PT1M',     '&aggregation=Total',     '&top=1000',     '&ValidateDimensions=true',     '&timespan=',     formatDateTime(         addMinutes(pipeline().TriggerTime,-17),         'yyyy-MM-ddTHH:mm:00Z'     ),     '/',     formatDateTime(         addMinutes(pipeline().TriggerTime,-2),         'yyyy-MM-ddTHH:mm:00Z'     ),     '&$filter=',     encodeUriComponent(         'ModelDeploymentName eq ''*'''     ) )",
+                  "type": "Expression"
+                }
+              },
+              "externalReferences": {
+                "connection": "{{ARM_CONNECTION_ID}}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "GetAllMetricsResults",
+        "type": "WebActivity",
+        "dependsOn": [
+          {
+            "activity": "ForEach1",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "method": "POST",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          "relativeUrl": {
+            "value": "@concat(\n    '/v1/workspaces/',\n    pipeline().DataFactory,\n    '/datapipelines/pipelineruns/',\n    pipeline().RunId,\n    '/queryactivityruns'\n)",
+            "type": "Expression"
+          },
+          "body": {
+            "value": "@concat(\n    '{\"filters\":[],',\n    '\"orderBy\":[{\"orderBy\":\"ActivityRunStart\",\"order\":\"DESC\"}],',\n    '\"lastUpdatedAfter\":\"',\n    formatDateTime(\n        addMinutes(pipeline().TriggerTime,-5),\n        'yyyy-MM-ddTHH:mm:ssZ'\n    ),\n    '\",',\n    '\"lastUpdatedBefore\":\"',\n    formatDateTime(\n        addMinutes(utcNow(),1),\n        'yyyy-MM-ddTHH:mm:ssZ'\n    ),\n    '\"}'\n)",
+            "type": "Expression"
+          }
+        },
+        "externalReferences": {
+          "connection": "{{FABRIC_CONNECTION_ID}}"
+        }
+      },
+      {
+        "name": "SaveMetricsBatch",
+        "type": "KustoQueryLanguage",
+        "dependsOn": [
+          {
+            "activity": "GetAllMetricsResults",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.00:10:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false,
+          "exponentialRetry": true,
+          "maxRetryIntervalInSeconds": 3600
+        },
+        "typeProperties": {
+          "command": {
+            "value": "@concat(\n    '.append FoundryCollectionRaw <| ',\n    'FoundryPrepareMetricsBatch(',\n    'base64_decode_tostring(\"',\n    base64(string(activity('GetAllMetricsResults').output)),\n    '\"),',\n    'base64_decode_tostring(\"',\n    base64(string(activity('LookupResourceInventory').output.value)),\n    '\"),',\n    '\"',\n    pipeline().RunId,\n    '\")'\n)",
+            "type": "Expression"
+          },
+          "commandTimeout": "00:20:00"
+        },
+        "linkedService": {
+          "name": "FoundryMonitoring",
+          "objectId": "{{KQL_OBJECT_ID}}",
+          "properties": {
+            "annotations": [],
+            "type": "KustoDatabase",
+            "typeProperties": {
+              "workspaceId": "{{WORKSPACE_ID}}",
+              "endpoint": "{{QUERY_URI}}",
+              "database": "{{KQL_DATABASE_REFERENCE}}"
+            }
+          }
+        }
+      }
+    ],
+    "concurrency": 1
+  }
+}

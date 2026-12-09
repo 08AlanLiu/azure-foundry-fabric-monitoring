@@ -1,0 +1,13 @@
+flowchart TD
+    A[準備客戶 Tenant、Workspace 與 Capacity] --> B[Azure Reader / Lighthouse 授權]
+    B --> C[建立 Eventhouse 與 KQL Database]
+    C --> D[執行 KQL Schema：6 Tables / 15 Functions]
+    D --> E[建立 3 個 Web v2 Connections]
+    E --> F[匯入或手動建立 4 條 Pipeline]
+    F --> G[重新綁定 Connection 與 Writer]
+    G --> H[依序執行 Discovery → Pricing → Metrics]
+    H --> I[匯入 Dashboard 並驗證資料]
+    I --> J{資料與容量驗收通過？}
+    J -->|是| K[啟用排程，交付客戶]
+    J -->|否| L[檢查連線、權限及 KQL]
+    L --> H

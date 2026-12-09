@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 1140" role="img" aria-labelledby="title desc">
+  <title id="title">Partner 手動部署流程</title>
+  <desc id="desc">準備客戶環境、授權、資料庫、連線、Pipeline、首次採集、Dashboard、驗收及排程。</desc>
+  <rect width="840" height="1140" fill="#f4f8fc" rx="16"/>
+  <g font-family="Arial, Microsoft YaHei, PingFang TC, Noto Sans CJK TC, sans-serif" text-anchor="middle">
+    <text x="420" y="42" font-size="25" font-weight="bold" fill="#12365d">Partner 手動部署流程</text>
+    <text x="420" y="68" font-size="15" fill="#46637c">Azure AI Foundry + Microsoft Fabric</text>
+    <g fill="#ffffff" stroke="#0078d4" stroke-width="2">
+      <rect x="135" y="92" width="570" height="66" rx="8"/>
+      <rect x="135" y="182" width="570" height="66" rx="8"/>
+      <rect x="135" y="272" width="570" height="66" rx="8"/>
+      <rect x="135" y="362" width="570" height="66" rx="8"/>
+      <rect x="135" y="452" width="570" height="66" rx="8"/>
+      <rect x="135" y="542" width="570" height="66" rx="8"/>
+      <rect x="135" y="632" width="570" height="66" rx="8"/>
+      <rect x="135" y="722" width="570" height="66" rx="8"/>
+    </g>
+    <g font-size="19" font-weight="bold" fill="#12365d">
+      <text x="420" y="119">01  準備客戶環境</text>
+      <text x="420" y="209">02  Azure 權限授權</text>
+      <text x="420" y="299">03  建立 Eventhouse 與 KQL Database</text>
+      <text x="420" y="389">04  建立 3 個 Web v2 Connections</text>
+      <text x="420" y="479">05  建立 4 條 Pipeline</text>
+      <text x="420" y="569">06  重新綁定 Connection 與 Writer</text>
+      <text x="420" y="659">07  首次資料採集</text>
+      <text x="420" y="749">08  匯入 Dashboard 並驗證</text>
+    </g>
+    <g font-size="15" fill="#46637c">
+      <text x="420" y="143">Tenant / Workspace / Fabric Capacity</text>
+      <text x="420" y="233">Reader / Azure Lighthouse</text>
+      <text x="420" y="323">執行 Schema：6 Tables / 15 Functions</text>
+      <text x="420" y="413">ARM OAuth / Fabric OAuth / Pricing API</text>
+      <text x="420" y="503">使用已審查的匯入模板或逐項配置</text>
+      <text x="420" y="593">確認所有引用指向客戶自己的環境</text>
+      <text x="420" y="683">Discovery → Pricing → Metrics</text>
+      <text x="420" y="773">Query URI、篩選器、磁貼與費用口徑</text>
+    </g>
+    <g stroke="#0078d4" stroke-width="2.5" fill="#0078d4">
+      <path d="M420 158 V175 M420 248 V265 M420 338 V355 M420 428 V445 M420 518 V535 M420 608 V625 M420 698 V715 M420 788 V808"/>
+      <path d="M414 174 L420 181 L426 174 Z M414 264 L420 271 L426 264 Z M414 354 L420 361 L426 354 Z M414 444 L420 451 L426 444 Z M414 534 L420 541 L426 534 Z M414 624 L420 631 L426 624 Z M414 714 L420 721 L426 714 Z M414 807 L420 814 L426 807 Z"/>
+    </g>
+    <polygon points="420,815 650,875 420,935 190,875" fill="#e9f3ff" stroke="#0078d4" stroke-width="2"/>
+    <text x="420" y="870" font-size="19" font-weight="bold" fill="#12365d">09  資料與容量驗收通過？</text>
+    <text x="420" y="893" font-size="14" fill="#46637c">先確認運行、價格覆蓋率及 CU</text>
+    <g stroke="#0078d4" stroke-width="2.5" fill="none">
+      <path d="M420 935 V976"/>
+      <path d="M190 875 H75 V665 H135"/>
+    </g>
+    <polygon points="414,974 420,982 426,974" fill="#0078d4"/>
+    <polygon points="126,659 135,665 126,671" fill="#0078d4"/>
+    <text x="445" y="960" font-size="15" font-weight="bold" fill="#08764e">是</text>
+    <text x="132" y="860" font-size="14" fill="#12365d">否：修正配置</text>
+    <rect x="135" y="983" width="570" height="76" rx="8" fill="#e6f6ee" stroke="#12835e" stroke-width="2"/>
+    <text x="420" y="1013" font-size="20" font-weight="bold" fill="#075d40">10  啟用排程，正式交付</text>
+    <text x="420" y="1039" font-size="15" fill="#245e4d">每日 Discovery / Pricing；每 10 分鐘 Metrics</text>
+    <text x="420" y="1100" font-size="14" fill="#46637c">V1.0 · 先完成端到端驗收，再啟用正式排程</text>
+  </g>
+</svg>

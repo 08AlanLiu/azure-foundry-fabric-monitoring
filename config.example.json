@@ -1,0 +1,23 @@
+{
+  "tenant_id": "YOUR_CUSTOMER_TENANT_ID",
+  "workspace_id": "YOUR_CUSTOMER_WORKSPACE_ID",
+  "eventhouse_name": "FoundryMonitoring",
+  "database_name": "FoundryMonitoring",
+  "connections": {
+    "arm": "Azure-ARM-OAuth",
+    "fabric": "Fabric-API-OAuth",
+    "pricing": "Azure-Pricing-Web"
+  },
+  "kql_database_reference": "auto",
+  "kql_activity_object_id": "auto",
+  "kusto_token_resource": "https://kusto.kusto.windows.net",
+  "schedule": {
+    "time_zone": "China Standard Time",
+    "discovery": "03:00",
+    "pricing": "04:00",
+    "metrics_minutes": 10,
+    "end_local": "2027-12-31T23:59:00"
+  },
+  "confirm_workspace_id": "YOUR_CUSTOMER_WORKSPACE_ID",
+  "protected_workspace_ids": []
+}

@@ -1,0 +1,816 @@
+.create-merge table FoundryCollectionRaw (CollectedAt:datetime, RunId:string, Resource:dynamic, Deployments:dynamic, OpenAIMetrics:dynamic, FoundryMetrics:dynamic, EstimatedCost:dynamic) 
+
+.create-merge table FoundryResourceInventory (CollectedAt:datetime, RunId:string, Resource:dynamic, Deployments:dynamic, IsComplete:bool) 
+
+.create-merge table FoundryModelPricing (ModelName:string, ModelVersion:string, ModelProvider:string, DeploymentSKU:string, Region:string, Currency:string, InputPricePerMillion:real, OutputPricePerMillion:real, CachedInputPricePerMillion:real, EffectiveFrom:datetime, EffectiveTo:datetime, RetrievedAt:datetime, PriceSource:string, SourceURL:string) 
+
+.create-merge table FoundryRetailPricingRaw (RefreshRunId:string, RetrievedAt:datetime, meterId:string, meterName:string, productId:string, productName:string, skuId:string, skuName:string, serviceName:string, serviceId:string, armRegionName:string, armSkuName:string, currencyCode:string, unitOfMeasure:string, retailPrice:real, unitPrice:real, tierMinimumUnits:real, effectiveStartDate:datetime, type:string, isPrimaryMeterRegion:bool) 
+
+.create-merge table FoundryPricingRefreshHistory (RefreshRunId:string, PublishedAt:datetime, PriceRecords:long, Products:long, Regions:long, Status:string) 
+
+.create-merge table FoundryModelMeterMapping (ModelName:string, ModelVersion:string, ModelProvider:string, DeploymentSKU:string, Region:string, ContextType:string, TokenType:string, MeterId:string, ProductId:string, SkuId:string, MappingStatus:string, UpdatedAt:datetime) 
+
+.create-or-alter function with (skipvalidation = "true") FoundryMetricsMinuteDedup(StartTime:datetime, EndTime:datetime) {
+    FoundryCollectionRaw
+    | where CollectedAt >= StartTime
+    | extend MetricGroups = pack_array(
+        bag_pack("Source", "OpenAI", "Metrics", OpenAIMetrics),
+        bag_pack("Source", "Foundry", "Metrics", FoundryMetrics),
+        bag_pack("Source", "NativeCost", "Metrics", EstimatedCost)
+    )
+    | mv-expand MetricGroup = MetricGroups
+    | extend
+        Source = tostring(MetricGroup.Source),
+        Metrics = MetricGroup.Metrics
+    | mv-expand Metric = Metrics
+    | mv-expand Series = Metric.timeseries
+    | extend DimensionArray = Series.metadatavalues
+    | extend DimensionArray = iff(
+        coalesce(array_length(DimensionArray), 0) == 0,
+        dynamic([{"name":{"value":"__none__"},"value":""}]),
+        DimensionArray
+    )
+    | mv-apply D = DimensionArray on (
+        summarize
+            DimensionParts = make_set(
+                tostring(pack_array(
+                    tolower(tostring(D.name.value)),
+                    tostring(D.value)
+                ))
+            ),
+            DeploymentName = take_anyif(
+                tostring(D.value),
+                tostring(D.name.value) =~ "ModelDeploymentName"
+            ),
+            ModelName = take_anyif(
+                tostring(D.value),
+                tostring(D.name.value) =~ "ModelName"
+            ),
+            ModelVersion = take_anyif(
+                tostring(D.value),
+                tostring(D.name.value) =~ "ModelVersion"
+            )
+    )
+    | extend DimensionKey =
+        tostring(array_sort_asc(DimensionParts))
+    | mv-expand Point = Series.data
+    | extend
+        Timestamp = todatetime(Point.timeStamp),
+        TenantId = tostring(Resource.tenantId),
+        SubscriptionId = tostring(Resource.subscriptionId),
+        ResourceId = tolower(tostring(Resource.id)),
+        ResourceName = tostring(Resource.name),
+        ResourceGroup = tostring(Resource.resourceGroup),
+        Region = tostring(Resource.location),
+        MetricName = tostring(Metric.name.value),
+        MetricValue = todouble(Point.total)
+    | where isnotnull(MetricValue)
+    | where Timestamp >= StartTime and Timestamp < EndTime
+    | project
+        Timestamp,
+        CollectedAt,
+        RunId,
+        TenantId,
+        SubscriptionId,
+        ResourceId,
+        ResourceName,
+        ResourceGroup,
+        Region,
+        DeploymentName,
+        ModelName,
+        ModelVersion,
+        Source,
+        MetricName,
+        DimensionKey,
+        MetricValue
+    | summarize arg_max(CollectedAt, *)
+        by TenantId, SubscriptionId, ResourceId,
+           Timestamp, Source, MetricName, DimensionKey
+}
+
+.create-or-alter function with (skipvalidation = "true") FoundryPrepareMetricsBatch(RawResponse:string, InventoryJson:string, ParentRunId:string) {
+    let P = parse_json(RawResponse);
+    let R = parse_json(tostring(P.Response));
+    let Runs = case(
+        gettype(P) == "array", P,
+        gettype(P.value) == "array", P.value,
+        gettype(R) == "array", R,
+        gettype(R.value) == "array", R.value,
+        dynamic([])
+    );
+    let Expected = materialize(
+        print Items = parse_json(InventoryJson)
+        | mv-expand Item = Items
+        | extend
+            ResourceId = tolower(tostring(Item.ResourceId)),
+            Resource = parse_json(tostring(Item.ResourceJson))
+        | where isnotempty(ResourceId)
+        | summarize take_any(Resource) by ResourceId
+    );
+    let LatestInventoryRun = toscalar(
+        FoundryResourceInventory
+        | where IsComplete == true
+        | top 1 by CollectedAt desc
+        | project RunId
+    );
+    let Inventory =
+        FoundryResourceInventory
+        | where RunId == LatestInventoryRun
+        | where IsComplete == false
+        | extend ResourceId = tolower(tostring(Resource.id))
+        | summarize arg_max(CollectedAt, Deployments)
+            by ResourceId
+        | project ResourceId, Deployments;
+    let Collected = materialize(
+        print Entries = Runs
+        | mv-expand A = Entries
+        | where tostring(A.activityName) == "GetCombinedMetrics"
+        | where tostring(A.status) =~ "Succeeded"
+        | where tostring(A.pipelineRunId) =~ ParentRunId
+        | extend O = parse_json(tostring(A.output))
+        | extend Metrics = O.value
+        | where array_length(Metrics) == 7
+        | extend
+            ResourceId = tostring(split(
+                tolower(tostring(Metrics[0].id)),
+                "/providers/microsoft.insights/metrics/"
+            )[0]),
+            CompletedAt = todatetime(A.activityRunEnd)
+        | mv-apply M = Metrics on (
+            summarize
+                ValidMetrics = countif(
+                    tostring(M.errorCode) =~ "Success"
+                ),
+                OpenAIMetrics = make_list_if(
+                    M, tostring(M.name.value) in~ (
+                        "ProcessedPromptTokens",
+                        "GeneratedTokens",
+                        "TokenTransaction"
+                    )
+                ),
+                FoundryMetrics = make_list_if(
+                    M, tostring(M.name.value) in~ (
+                        "InputTokens",
+                        "OutputTokens",
+                        "TotalTokens"
+                    )
+                ),
+                EstimatedCost = make_list_if(
+                    M, tostring(M.name.value)
+                        =~ "FoundryModelEstimatedCost"
+                )
+        )
+        | where ValidMetrics == 7
+        | where array_length(OpenAIMetrics) == 3
+        | where array_length(FoundryMetrics) == 3
+        | where array_length(EstimatedCost) == 1
+        | summarize arg_max(CompletedAt, *) by ResourceId
+    );
+    let Matched = materialize(
+        Collected
+        | join kind=inner Expected on ResourceId
+        | join kind=inner Inventory on ResourceId
+    );
+    let ExpectedCount = toscalar(Expected | count);
+    let MatchedCount = toscalar(Matched | count);
+    Matched
+    | where ExpectedCount > 0
+        and MatchedCount == ExpectedCount
+    | project
+        CollectedAt = now(),
+        RunId = ParentRunId,
+        Resource,
+        Deployments,
+        OpenAIMetrics,
+        FoundryMetrics,
+        EstimatedCost
+}
+
+.create-or-alter function with (skipvalidation = "true") FoundryModelInventory() {
+    let LatestRun = toscalar(
+        FoundryResourceInventory
+        | where IsComplete == true
+        | top 1 by CollectedAt desc
+        | project RunId
+    );
+    FoundryResourceInventory
+    | where RunId == LatestRun
+    | where IsComplete == false
+    | extend ResourceId = tolower(tostring(Resource.id))
+    | summarize arg_max(CollectedAt, *) by ResourceId
+    | mv-expand D = Deployments
+    | project
+        TenantId = tostring(Resource.tenantId),
+        SubscriptionId = tostring(Resource.subscriptionId),
+        ResourceId,
+        ResourceName = tostring(Resource.name),
+        Region = tostring(Resource.location),
+        DeploymentName = tostring(D.name),
+        DeploymentKey = tolower(tostring(D.name)),
+        ModelName = tostring(D.properties.model.name),
+        ModelVersion = tostring(D.properties.model.version),
+        ModelProvider = tostring(D.properties.model.format),
+        DeploymentSKU = tostring(D.sku.name),
+        Capacity = tolong(D.sku.capacity)
+}
+
+.create-or-alter function with (skipvalidation = "true") FoundryUsageMinuteNormalizedV2(StartTime:datetime, EndTime:datetime) {
+    let Models =
+        FoundryModelInventory()
+        | project
+            ResourceId,
+            DeploymentKey,
+            ModelName,
+            ModelVersion,
+            ModelProvider,
+            DeploymentSKU;
+    FoundryMetricsMinuteDedup(StartTime, EndTime)
+    | where isnotempty(DeploymentName)
+    | summarize
+        SeriesCount = count(),
+        Value = max(MetricValue)
+        by Timestamp, TenantId, SubscriptionId,
+           ResourceId, ResourceName, Region,
+           DeploymentName, Source, MetricName
+    | summarize
+        FoundryInput = maxif(Value,
+            MetricName =~ "InputTokens"
+            and Source == "Foundry" and SeriesCount == 1),
+        FoundryOutput = maxif(Value,
+            MetricName =~ "OutputTokens"
+            and Source == "Foundry" and SeriesCount == 1),
+        FoundryTotal = maxif(Value,
+            MetricName =~ "TotalTokens"
+            and Source == "Foundry" and SeriesCount == 1),
+        OpenAIInput = maxif(Value,
+            MetricName =~ "ProcessedPromptTokens"
+            and Source == "OpenAI" and SeriesCount == 1),
+        OpenAIOutput = maxif(Value,
+            MetricName =~ "GeneratedTokens"
+            and Source == "OpenAI" and SeriesCount == 1),
+        OpenAITotal = maxif(Value,
+            MetricName =~ "TokenTransaction"
+            and Source == "OpenAI" and SeriesCount == 1),
+        NativeCostUSD = maxif(Value,
+            MetricName =~ "FoundryModelEstimatedCost"
+            and Source == "NativeCost" and SeriesCount == 1),
+        AmbiguousMetrics = countif(SeriesCount > 1)
+        by Timestamp, TenantId, SubscriptionId,
+           ResourceId, ResourceName, Region,
+           DeploymentName
+    | extend
+        InputTokens = coalesce(FoundryInput, OpenAIInput),
+        OutputTokens = coalesce(FoundryOutput, OpenAIOutput),
+        ReportedTotal = coalesce(FoundryTotal, OpenAITotal)
+    | extend TotalTokens = coalesce(
+        ReportedTotal,
+        InputTokens + OutputTokens
+    )
+    | extend DeploymentKey = tolower(DeploymentName)
+    | join kind=leftouter Models
+        on ResourceId, DeploymentKey
+    | extend CostStatus = case(
+        AmbiguousMetrics > 0, "ReviewRequired",
+        isnotnull(NativeCostUSD), "NativeCost",
+        "PricingRequired"
+    )
+    | project
+        Timestamp,
+        TenantId,
+        SubscriptionId,
+        ResourceId,
+        ResourceName,
+        Region,
+        DeploymentName,
+        ModelName,
+        ModelVersion,
+        ModelProvider,
+        DeploymentSKU,
+        InputTokens,
+        OutputTokens,
+        TotalTokens,
+        NativeCostUSD,
+        CostStatus,
+        AmbiguousMetrics
+}
+
+.create-or-alter function with (skipvalidation = "true") FoundryPrepareRetailPrices(ItemsJson:string, ParentRunId:string) {
+    print Items=parse_json(ItemsJson)
+    | mv-expand P=Items
+    | project
+        RefreshRunId=ParentRunId,
+        RetrievedAt=now(),
+        meterId=tostring(P.meterId),
+        meterName=tostring(P.meterName),
+        productId=tostring(P.productId),
+        productName=tostring(P.productName),
+        skuId=tostring(P.skuId),
+        skuName=tostring(P.skuName),
+        serviceName=tostring(P.serviceName),
+        serviceId=tostring(P.serviceId),
+        armRegionName=tostring(P.armRegionName),
+        armSkuName=tostring(P.armSkuName),
+        currencyCode=tostring(P.currencyCode),
+        unitOfMeasure=tostring(P.unitOfMeasure),
+        retailPrice=todouble(P.retailPrice),
+        unitPrice=todouble(P.unitPrice),
+        tierMinimumUnits=todouble(P.tierMinimumUnits),
+        effectiveStartDate=todatetime(P.effectiveStartDate),
+        type=tostring(P.type),
+        isPrimaryMeterRegion=tobool(P.isPrimaryMeterRegion)
+}
+
+.create-or-alter function with (skipvalidation = "true") FoundryPublishedRetailPrices() {
+    let LatestRun = toscalar(
+        FoundryPricingRefreshHistory
+        | where Status == "Published"
+        | top 1 by PublishedAt desc
+        | project RefreshRunId
+    );
+    FoundryRetailPricingRaw
+    | where RefreshRunId == LatestRun
+    | where isnotempty(RefreshRunId)
+}
+
+.create-or-alter function with (skipvalidation = "true") FoundryRetailTokenPrices() {
+    FoundryPublishedRetailPrices()
+    | where currencyCode == "USD"
+    | where ['type'] == "Consumption"
+    | where unitOfMeasure in ("1K", "1M")
+    | where meterName contains "Tokens"
+    | where isnotnull(retailPrice)
+    | extend PricePerMillion = iff(
+        unitOfMeasure == "1K",
+        todouble(retailPrice) * 1000.0,
+        todouble(retailPrice)
+    )
+    | extend MeterNormalized = tolower(meterName)
+}
+
+.create-or-alter function with (skipvalidation = "true") FoundryModelPriceCandidates() {
+    let Models =
+        FoundryModelInventory()
+        | where ModelProvider =~ "OpenAI"
+        | where DeploymentSKU =~ "GlobalStandard"
+        | distinct ModelName, ModelVersion,
+                   ModelProvider, DeploymentSKU, Region
+        | extend RegionKey=tolower(Region)
+        | extend ModelKey=replace_regex(
+            tolower(ModelName), @"[^a-z0-9]", ""
+        )
+        | extend ModelKey=replace_regex(
+            ModelKey, @"^gpt", ""
+        );
+    let Pattern =
+        @"^(.+?)(shortco|longco|shco|loco)?(cdinp|cchdinpt|ccchdinp|cachedinput|inpcchd|inptcchd|inp|inpt|input|opt|outpt|out|output)(std|standard)?(gl|glbl|global)$";
+    let Prices =
+        FoundryRetailTokenPrices()
+        | where productName startswith "Azure OpenAI"
+        | where tierMinimumUnits == 0
+        | where effectiveStartDate <= now()
+        | extend RegionKey=tolower(armRegionName)
+        | extend MeterText=replace_regex(
+            tolower(meterName),
+            @"\s+((1m|1k)\s+)?tokens$", ""
+        )
+        | extend MeterKey=replace_regex(
+            MeterText, @"[^a-z0-9]", ""
+        )
+        | extend MeterKey=replace_regex(
+            MeterKey, @"^gpt", ""
+        )
+        | extend
+            ModelKey=extract(Pattern, 1, MeterKey),
+            ContextCode=extract(Pattern, 2, MeterKey),
+            TokenCode=extract(Pattern, 3, MeterKey)
+        | where isnotempty(ModelKey)
+        | extend ContextType=case(
+            ContextCode in ("shortco", "shco"), "Short",
+            ContextCode in ("longco", "loco"), "Long",
+            "Unspecified"
+        )
+        | extend TokenType=case(
+            TokenCode in (
+                "cdinp", "cchdinpt", "ccchdinp",
+                "cachedinput", "inpcchd", "inptcchd"
+            ), "CachedInput",
+            TokenCode in ("inp", "inpt", "input"),
+                "Input",
+            TokenCode in ("opt", "outpt", "out", "output"),
+                "Output",
+            "Unknown"
+        );
+    Models
+    | join kind=inner Prices on ModelKey, RegionKey
+    | project
+        ModelName,
+        ModelVersion,
+        ModelProvider,
+        DeploymentSKU,
+        Region,
+        ModelKey,
+        ContextType,
+        TokenType,
+        PricePerMillion,
+        meterId,
+        meterName,
+        productName,
+        skuName,
+        armSkuName,
+        effectiveStartDate,
+        RetrievedAt,
+        RefreshRunId
+    | distinct *
+}
+
+.create-or-alter function with (skipvalidation = "true") FoundryPricingCoverage() {
+    let Models =
+        FoundryModelInventory()
+        | summarize Deployments=count()
+            by ModelName,
+               ModelVersion,
+               ModelProvider,
+               DeploymentSKU,
+               Region;
+    let Prices =
+        FoundryModelPriceCandidates()
+        | summarize
+            CandidateRecords=count(),
+            MeterIds=make_set(meterId),
+            InputPrices=make_set_if(
+                PricePerMillion,
+                TokenType == "Input"
+            ),
+            OutputPrices=make_set_if(
+                PricePerMillion,
+                TokenType == "Output"
+            ),
+            CachedPrices=make_set_if(
+                PricePerMillion,
+                TokenType == "CachedInput"
+            )
+            by ModelName,
+               ModelVersion,
+               ModelProvider,
+               DeploymentSKU,
+               Region,
+               ContextType;
+    Models
+    | join kind=leftouter Prices
+        on ModelName,
+           ModelVersion,
+           ModelProvider,
+           DeploymentSKU,
+           Region
+    | extend
+        InputCount=coalesce(array_length(InputPrices),0),
+        OutputCount=coalesce(array_length(OutputPrices),0),
+        CachedCount=coalesce(array_length(CachedPrices),0)
+    | extend MatchStatus=case(
+        isnull(CandidateRecords),
+            "PricingMissing",
+        InputCount > 1 or OutputCount > 1
+            or CachedCount > 1,
+            "AmbiguousPrice",
+        InputCount == 1 and OutputCount == 1,
+            "CandidateMatched",
+        "PartialMatch"
+    )
+    | project
+        ModelName,
+        ModelVersion,
+        ModelProvider,
+        DeploymentSKU,
+        Region,
+        Deployments,
+        ContextType,
+        InputPrices,
+        OutputPrices,
+        CachedPrices,
+        InputCount,
+        OutputCount,
+        CachedCount,
+        MeterIds,
+        CandidateRecords,
+        MatchStatus
+}
+
+.create-or-alter function with (skipvalidation = "true") FoundryResolvedModelPrices() {
+    let Mappings =
+        FoundryModelMeterMapping
+        | summarize arg_max(UpdatedAt, *)
+            by ModelName,
+               ModelVersion,
+               ModelProvider,
+               DeploymentSKU,
+               Region,
+               ContextType,
+               TokenType
+        | where MappingStatus == "Approved"
+        | extend RegionKey=tolower(Region);
+    let Prices =
+        FoundryRetailTokenPrices()
+        | where effectiveStartDate <= now()
+        | where tierMinimumUnits == 0
+        | extend RegionKey=tolower(armRegionName)
+        | project
+            MeterId=meterId,
+            ProductId=productId,
+            SkuId=skuId,
+            RegionKey,
+            PricePerMillion,
+            effectiveStartDate,
+            meterName,
+            RetrievedAt
+        | summarize
+            PriceValues=make_set(PricePerMillion),
+            MeterName=take_any(meterName),
+            RetrievedAt=max(RetrievedAt)
+            by MeterId,
+               ProductId,
+               SkuId,
+               RegionKey,
+               effectiveStartDate
+        | summarize arg_max(effectiveStartDate, *)
+            by MeterId, ProductId, SkuId, RegionKey;
+    Mappings
+    | join kind=leftouter Prices
+        on MeterId, ProductId, SkuId, RegionKey
+    | extend PriceStatus=case(
+        isnull(effectiveStartDate), "PricingMissing",
+        array_length(PriceValues) != 1, "AmbiguousPrice",
+        "Resolved"
+    )
+    | extend PricePerMillion=iff(
+        PriceStatus == "Resolved",
+        todouble(PriceValues[0]),
+        real(null)
+    )
+    | project
+        ModelName,
+        ModelVersion,
+        ModelProvider,
+        DeploymentSKU,
+        Region,
+        ContextType,
+        TokenType,
+        PricePerMillion,
+        MeterId,
+        MeterName,
+        EffectiveFrom=effectiveStartDate,
+        RetrievedAt,
+        PriceStatus
+}
+
+.create-or-alter function with (skipvalidation = "true") FoundryModelMappingReview() {
+    let Retail =
+        FoundryRetailTokenPrices()
+        | distinct
+            meterId,
+            productId,
+            skuId,
+            armRegionName;
+    FoundryModelPriceCandidates()
+    | extend armRegionName=tolower(Region)
+    | join kind=inner Retail
+        on meterId, armRegionName
+    | project
+        ModelName,
+        ModelVersion,
+        ModelProvider,
+        DeploymentSKU,
+        Region,
+        ContextType,
+        TokenType,
+        MeterId=meterId,
+        ProductId=productId,
+        SkuId=skuId,
+        meterName,
+        PricePerMillion,
+        effectiveStartDate
+    | distinct *
+}
+
+.create-or-alter function with (skipvalidation = "true") FoundryHistoricalTokenPrices() {
+    let PublishedRuns =
+        FoundryPricingRefreshHistory
+        | where Status == "Published"
+        | distinct RefreshRunId;
+    FoundryRetailPricingRaw
+    | where RefreshRunId in (PublishedRuns)
+    | where currencyCode == "USD"
+    | where ['type'] == "Consumption"
+    | where unitOfMeasure in ("1K", "1M")
+    | where meterName contains "Tokens"
+    | where tierMinimumUnits == 0
+    | where isnotnull(retailPrice)
+    | where isnotnull(effectiveStartDate)
+    | extend PricePerMillion=iff(
+        unitOfMeasure == "1K",
+        todouble(retailPrice)*1000.0,
+        todouble(retailPrice)
+    )
+    | extend RegionKey=tolower(armRegionName)
+    | summarize
+        PriceValues=make_set(PricePerMillion),
+        MeterName=take_any(meterName),
+        FirstRetrievedAt=min(RetrievedAt),
+        LastRetrievedAt=max(RetrievedAt)
+        by MeterId=meterId,
+           ProductId=productId,
+           SkuId=skuId,
+           RegionKey,
+           EffectiveFrom=effectiveStartDate
+    | extend PriceStatus=iff(
+        array_length(PriceValues) == 1,
+        "Valid",
+        "AmbiguousPrice"
+    )
+    | extend PricePerMillion=iff(
+        PriceStatus == "Valid",
+        todouble(PriceValues[0]),
+        real(null)
+    )
+}
+
+.create-or-alter function with (skipvalidation = "true") FoundryResolvedModelPricesAt(AsOf:datetime) {
+    let Mappings =
+        FoundryModelMeterMapping
+        | summarize arg_max(UpdatedAt, *)
+            by ModelName,
+               ModelVersion,
+               ModelProvider,
+               DeploymentSKU,
+               Region,
+               ContextType,
+               TokenType
+        | where MappingStatus == "Approved"
+        | extend RegionKey=tolower(Region);
+    let Prices =
+        FoundryHistoricalTokenPrices()
+        | where EffectiveFrom <= AsOf
+        | summarize arg_max(EffectiveFrom, *)
+            by MeterId,
+               ProductId,
+               SkuId,
+               RegionKey;
+    Mappings
+    | join kind=leftouter Prices
+        on MeterId, ProductId, SkuId, RegionKey
+    | extend ResolutionStatus=case(
+        isnull(EffectiveFrom), "PricingMissing",
+        PriceStatus == "AmbiguousPrice",
+            "AmbiguousPrice",
+        isnull(PricePerMillion), "PricingMissing",
+        "Resolved"
+    )
+    | project
+        ModelName,
+        ModelVersion,
+        ModelProvider,
+        DeploymentSKU,
+        Region,
+        ContextType,
+        TokenType,
+        MeterId,
+        MeterName,
+        PricePerMillion,
+        EffectiveFrom,
+        ResolutionStatus
+}
+
+.create-or-alter function with (skipvalidation = "true") FoundryUsageMinuteCostV1(StartTime:datetime, EndTime:datetime) {
+    let UsageData =
+        FoundryUsageMinuteNormalizedV2(StartTime, EndTime)
+        | extend ModelVersion=tostring(ModelVersion)
+        | extend Region=tolower(Region);
+    let Mappings =
+        FoundryModelMeterMapping
+        | extend Region=tolower(Region)
+        | summarize arg_max(UpdatedAt, *)
+            by ModelName, ModelVersion, ModelProvider,
+               DeploymentSKU, Region, ContextType, TokenType
+        | where MappingStatus == "Approved";
+    let EligibleModels =
+        Mappings
+        | summarize
+            OtherContexts=countif(ContextType != "Unspecified"),
+            InputMappings=countif(TokenType == "Input"),
+            OutputMappings=countif(TokenType == "Output")
+            by ModelName, ModelVersion, ModelProvider,
+               DeploymentSKU, Region
+        | where OtherContexts == 0
+        | where InputMappings == 1 and OutputMappings == 1;
+    let RetailPrices =
+        Mappings
+        | where ContextType == "Unspecified"
+        | where TokenType in ("Input", "Output")
+        | join kind=inner EligibleModels
+            on ModelName, ModelVersion, ModelProvider,
+               DeploymentSKU, Region
+        | extend RegionKey=tolower(Region)
+        | join kind=inner (FoundryHistoricalTokenPrices())
+            on MeterId, ProductId, SkuId, RegionKey
+        | project ModelName, ModelVersion, ModelProvider,
+                  DeploymentSKU, Region, TokenType,
+                  EffectiveFrom, PricePerMillion, PriceStatus;
+    let RetailRates =
+        UsageData
+        | where isnull(NativeCostUSD) or NativeCostUSD == 0
+        | where AmbiguousMetrics == 0
+        | project Timestamp, TenantId, SubscriptionId,
+                  ResourceId, DeploymentName, ModelName,
+                  ModelVersion, ModelProvider, DeploymentSKU, Region
+        | join kind=inner RetailPrices
+            on ModelName, ModelVersion, ModelProvider,
+               DeploymentSKU, Region
+        | where EffectiveFrom <= Timestamp
+        | summarize arg_max(EffectiveFrom, PricePerMillion, PriceStatus)
+            by Timestamp, TenantId, SubscriptionId,
+               ResourceId, DeploymentName, TokenType
+        | summarize
+            InputPricePerMillion=maxif(PricePerMillion, TokenType == "Input" and PriceStatus == "Valid"),
+            OutputPricePerMillion=maxif(PricePerMillion, TokenType == "Output" and PriceStatus == "Valid")
+            by Timestamp, TenantId, SubscriptionId,
+               ResourceId, DeploymentName;
+    UsageData
+    | join kind=leftouter RetailRates
+        on Timestamp, TenantId, SubscriptionId,
+           ResourceId, DeploymentName
+    | extend NativeUsable =
+        AmbiguousMetrics == 0
+        and isnotnull(NativeCostUSD)
+        and (NativeCostUSD > 0 or (NativeCostUSD == 0 and TotalTokens == 0))
+    | extend RetailUsable =
+        AmbiguousMetrics == 0
+        and isnotnull(InputTokens)
+        and isnotnull(OutputTokens)
+        and InputTokens >= 0
+        and OutputTokens >= 0
+        and isnotnull(InputPricePerMillion)
+        and isnotnull(OutputPricePerMillion)
+    | extend RetailCostUSD=iff(
+        RetailUsable,
+        (todouble(InputTokens) * InputPricePerMillion
+        + todouble(OutputTokens) * OutputPricePerMillion) / 1000000.0,
+        real(null))
+    | extend EstimatedCostUSD=case(
+        NativeUsable, todouble(NativeCostUSD),
+        RetailUsable, RetailCostUSD,
+        real(null))
+    | extend CostSource=case(
+        AmbiguousMetrics > 0, "ReviewRequired",
+        NativeUsable, "NativeEstimatedCost",
+        RetailUsable, "RetailUncachedEstimate",
+        "Unpriced")
+    | project Timestamp, TenantId, SubscriptionId,
+              ResourceId, ResourceName, Region,
+              DeploymentName, ModelName, ModelVersion,
+              ModelProvider, DeploymentSKU,
+              InputTokens, OutputTokens, TotalTokens,
+              InputPricePerMillion, OutputPricePerMillion,
+              NativeCostUSD, RetailCostUSD, EstimatedCostUSD,
+              CostSource, AmbiguousMetrics
+}
+
+.create-or-alter function with (skipvalidation = "true") FoundryDashboardUsage(StartTime:datetime, EndTime:datetime) {
+    FoundryUsageMinuteCostV1(StartTime, EndTime)
+    | extend IsPriced=isnotnull(EstimatedCostUSD)
+    | extend UnpricedTokens=iff(
+        IsPriced, tolong(0), tolong(TotalTokens))
+    | project Timestamp, TenantId, SubscriptionId,
+              ResourceId, ResourceName, Region,
+              DeploymentName, ModelName, ModelVersion,
+              ModelProvider, DeploymentSKU,
+              InputTokens, OutputTokens, TotalTokens,
+              EstimatedCostUSD, CostSource,
+              IsPriced, UnpricedTokens
+}
+
+.alter-merge database policy retention softdelete = 90d
+
+.alter database policy caching hot = 7d
+
+.alter-merge table FoundryCollectionRaw policy retention softdelete = 90d
+
+.alter table FoundryCollectionRaw policy caching hot = 7d
+
+.alter-merge table FoundryResourceInventory policy retention softdelete = 7d
+
+.alter table FoundryResourceInventory policy caching hot = 7d
+
+.alter-merge table FoundryModelPricing policy retention softdelete = 730d
+
+.alter table FoundryModelPricing policy caching hot = 7d
+
+.alter-merge table FoundryRetailPricingRaw policy retention softdelete = 730d
+
+.alter table FoundryRetailPricingRaw policy caching hot = 7d
+
+.alter-merge table FoundryPricingRefreshHistory policy retention softdelete = 730d
+
+.alter table FoundryPricingRefreshHistory policy caching hot = 7d
+
+.alter-merge table FoundryModelMeterMapping policy retention softdelete = 730d
+
+.alter table FoundryModelMeterMapping policy caching hot = 7d

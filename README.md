@@ -63,7 +63,7 @@ azure-foundry-fabric-monitoring/
 │   ├── manual/Pipeline-Manual-Settings.md
 │   ├── automatic/README.md
 │   └── Security-Review.md
-├── assets/                      # 手動部署流程圖 PNG / Mermaid
+├── assets/                      # 手動部署流程圖 SVG / Mermaid
 ├── db/                          # Schema、初始化、驗收
 ├── templates/                   # 四條 Pipeline 與共用 Dashboard
 ├── config.example.json          # 僅示例，真實配置不提交
