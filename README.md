@@ -20,10 +20,10 @@ flowchart TD
 
 | 方式 | 使用情境 | 操作手冊 |
 |---|---|---|
-| 手動部署 | 透過 Azure / Fabric Portal 逐步建立並確認 | [手動部署手冊](docs/manual/README.md) · [Pipeline 詳細配置](docs/manual/Pipeline-Manual-Settings.md) |
-| 自動部署 | 使用 Azure Cloud Shell Bash 一次配置 | [自動部署手冊](docs/automatic/README.md) |
+| 手動部署 | 透過 Azure / Fabric Portal 逐步建立並確認 | [手動部署手冊](https://github.com/08AlanLiu/azure-foundry-fabric-monitoring/blob/main/docs/manual/README.md) · [Pipeline 詳細配置](https://github.com/08AlanLiu/azure-foundry-fabric-monitoring/blob/main/docs/manual/Pipeline-Manual-Settings.md) |
+| 自動部署 | 使用 Azure Cloud Shell Bash 一次配置 | [自動部署手冊](https://github.com/08AlanLiu/azure-foundry-fabric-monitoring/blob/main/docs/automatic/README.md) |
 
-兩種方式共用同一套 KQL Schema、Pipeline 與 Dashboard 定義；**選一種部署即可，不要兩套同時建立。** 先確認 [安全要求](SECURITY.md)。
+兩種方式共用同一套 KQL Schema、Pipeline 與 Dashboard 定義；**選一種部署即可，不要兩套同時建立。** 先確認 [安全要求](https://github.com/08AlanLiu/azure-foundry-fabric-monitoring/blob/main/SECURITY.md)。
 
 ## 技術架構
 
@@ -44,7 +44,7 @@ flowchart LR
 
 | 功能 | V1.0 |
 |---|---|
-| 用量採集 | 每 10 分鐘輪詢，PT1M 資料粒度，15 分鐘查詢窗口 |
+| 用量採集 | 每 1–10 分鐘輪詢（Partner 依需求與容量自行設定，預設 10 分鐘），PT1M 資料粒度，15 分鐘查詢窗口 |
 | 資源 / 價格更新 | 每日 03:00 / 04:00（UTC+8） |
 | 用量 / 價格保留 | 原始用量 90 天；價格 730 天；Hot Cache 7 天 |
 | 元件 | 4 Pipeline、6 Table、15 Function、4 頁 29 磁貼 |
@@ -88,4 +88,4 @@ python3 scripts/security-scan.py
 
 只提交本 Repository 的範本和文件，勿提交原客戶匯出的 ZIP、Schema CSV、報表資料、Lighthouse reports、實際 Connection 或 Tenant ID。建議先以 Private Repository 管理，待完成組織資訊安全及程式碼發布授權後再公開。未附授權條款，公開使用及再分發權限需由權利人確認。本專案不代表 Microsoft 官方產品或官方支援承諾。
 
-實際部署驗收、價格匹配覆蓋率及每分鐘全資源輪詢仍需驗證。不要將 10 分鐘採集描述為每分鐘輪詢，亦不要直接縮短到 1 分鐘而未評估 F4 容量。
+**採集頻率設定：** Partner 可在 Fabric Portal 的 Metrics Collector 排程中選擇 1–10 分鐘輪詢；預設及 V1.0 自動部署腳本目前固定為 10 分鐘。縮短頻率前，請依資源數量、Pipeline 執行時間及 Fabric Capacity 實測結果確認可行性，並核對查詢窗口。PT1M 為資料粒度，不等於實際輪詢頻率。每分鐘全資源輪詢、實際部署及價格匹配覆蓋率仍須驗證。
