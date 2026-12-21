@@ -1,4 +1,9 @@
-# Azure Foundry Monitoring | Partner 部署指南 V1.0
+---
+title: Azure Foundry Monitoring V1.0 Partner Automatic Deployment Guide
+description: Automatic deployment guide for Azure Foundry monitoring in a customer-owned Fabric environment.
+---
+
+## Azure Foundry Monitoring | Partner 部署指南 V1.0
 
 ```mermaid
 flowchart TD
@@ -90,6 +95,8 @@ bash validate.sh config.json
 ```
 
 此步建立 Eventhouse、KQL Database、Tables、Functions、四條 Pipeline 及 Dashboard；不會自動啟用排程。初次驗證時空表是正常的。
+
+預設 Dashboard 範本為英文 `templates/Dashboard-EN.json`。如需其他語言，請在首次部署前將 `deploy.py` 頂端的 `DASHBOARD_TEMPLATE` 改為 `Dashboard.zh-CN.json` 或 `Dashboard.zh-TW.json`。語言切換會使用對應的 Dashboard 名稱；部署後再更換可能會新增另一個 Dashboard。
 
 在 Fabric UI 核對四條 Pipeline 的連線、Discovery 呼叫的 Writer、Dashboard 資料源及 Query URI。確認 Refresh settings 未啟用 Live refresh。
 

@@ -1,4 +1,9 @@
-# Azure Foundry Monitoring V1.0 | Partner 手動部署手冊
+---
+title: Azure Foundry Monitoring V1.0 Partner Manual Deployment Guide
+description: Manual deployment guide for Azure Foundry monitoring in a customer-owned Fabric environment.
+---
+
+## Azure Foundry Monitoring V1.0 | Partner 手動部署手冊
 
 ## 手動部署流程圖
 
@@ -154,10 +159,11 @@ FoundryUsageMinuteCostV1(ago(24h), now()) | take 20
 
 ### Step 7｜匯入 Dashboard
 
-1. Workspace →「+ 新建项」→ Real-Time Dashboard（实时仪表板），命名 `Foundry Usage & Cost Monitoring`。
-2. 將 `templates/Dashboard.json` 複製至私有目錄（例如 `local/Dashboard.json`），將 `dataSources[0].clusterUri` 的 `{{QUERY_URI}}` 替換成 Step 2 複製的 Query URI，並將 `dataSources[0].database` 的 `{{DATABASE_NAME}}` 替換為 `FoundryMonitoring`。不要修改 Repo 中的模板。匯入此私有副本；不可只新增一個未被磁貼引用的來源。
-3. Dashboard → 編輯模式 → Manage → Replace with file（替换为文件）→ 選擇已替換的私有 JSON → 確認數據源指向目標 KQL Database → Home → Save / Refresh。
-4. 核對四頁、29 個磁貼及 7 個參數。先保留手動刷新，不啟用 Live refresh。
+1. 選擇 `templates/Dashboard-EN.json`（英文，預設）、`templates/Dashboard.zh-CN.json`（簡體中文）或 `templates/Dashboard.zh-TW.json`（繁體中文）。Dashboard 名稱使用該 JSON 的 `title` 值。
+2. Workspace →「+ 新建项」→ Real-Time Dashboard（实时仪表板），建立所選語言的 Dashboard。
+3. 將所選 JSON 複製至私有目錄（例如 `local/Dashboard-EN.json`），將 `dataSources[0].clusterUri` 的 `{{QUERY_URI}}` 替換成 Step 2 複製的 Query URI，並將 `dataSources[0].database` 的 `{{DATABASE_NAME}}` 替換為 `FoundryMonitoring`。不要修改 Repo 中的模板。匯入此私有副本；不可只新增一個未被磁貼引用的來源。
+4. Dashboard → 編輯模式 → Manage → Replace with file（替换为文件）→ 選擇已替換的私有 JSON → 確認數據源指向目標 KQL Database → Home → Save / Refresh。
+5. 核對四頁、29 個磁貼及 7 個參數。先保留手動刷新，不啟用 Live refresh。
 
 | 頁面 | 驗收內容 |
 |---|---|
@@ -211,7 +217,7 @@ FoundryUsageMinuteCostV1(ago(24h), now()) | take 20
 
 - `Pipeline-Manual-Settings.md`：四條 Pipeline 完整 Activity 設定、KQL 與動態表達式（手動建立時使用）。
 - `db/InitializeDatabase.kql`：批次初始化；`db/DatabaseSchema.kql`：逐條建立；`db/ValidateData.kql`：唯讀驗收。
-- `templates/Dashboard.json`：4 頁 29 磁貼版面；四個 Pipeline JSON 僅供欄位對照。
+- `templates/Dashboard-EN.json`、`templates/Dashboard.zh-CN.json`、`templates/Dashboard.zh-TW.json`：英文、簡體中文及繁體中文的 4 頁 29 磁貼版面；四個 Pipeline JSON 僅供欄位對照。
 - `foundry-lighthouse-setup-v4.2.sh`：跨 Tenant 授權選用腳本；Fabric 部署本身不需要腳本。
 
 官方操作文件：[Eventhouse](https://learn.microsoft.com/zh-cn/fabric/real-time-intelligence/create-eventhouse) · [Pipeline Template](https://learn.microsoft.com/en-us/fabric/data-factory/templates) · [Database Script](https://learn.microsoft.com/en-us/kusto/management/execute-database-script?view=microsoft-fabric) · [Dashboard](https://learn.microsoft.com/zh-cn/fabric/real-time-intelligence/dashboard-real-time-create) · [Pipeline Schedule](https://learn.microsoft.com/zh-cn/fabric/data-factory/pipeline-runs)。

@@ -1,6 +1,6 @@
 {
   "$schema": "https://pbiadx.powerbi.com/static/d/schema/89/dashboard.json",
-  "title": "Foundry Usage & Cost Monitoring",
+  "title": "Foundry 用量與費用監控",
   "schema_version": 89,
   "flavor": "RTDashboard_Regular",
   "tiles": [
@@ -15,7 +15,7 @@
         "height": 3
       },
       "visualType": "markdownCard",
-      "markdownText": "# Foundry AI · 用量與費用\nTenant、Subscription、Model 多選 ｜ UTC+8 ｜ 手動刷新\n\n資料來源：FoundryMonitoring · Azure Monitor Metrics + 已發布 Azure Retail Prices。費用僅顯示已估價部分，不代表帳單總額。",
+      "markdownText": "# Foundry AI · 用量與費用\nTenant、Subscription、Model 多選 ｜ UTC+8 ｜ 手動刷新\n\n資料來源：FoundryMonitoring · Azure Monitor Metrics + 已發布的 Azure Retail Prices。費用僅包含已估價部分，不代表帳單總額。",
       "hideTitle": true,
       "visualOptions": {}
     },
@@ -46,7 +46,7 @@
     },
     {
       "id": "cc1622f9-9ffa-4a39-97f3-0c6e8609b100",
-      "title": "Input Token",
+      "title": "輸入 Token",
       "pageId": "ea633937-fbe6-4c31-96c2-b3f9481d2f49",
       "layout": {
         "x": 6,
@@ -71,7 +71,7 @@
     },
     {
       "id": "8494e9d5-eee2-49ee-b3da-4cb497724704",
-      "title": "Output Token",
+      "title": "輸出 Token",
       "pageId": "ea633937-fbe6-4c31-96c2-b3f9481d2f49",
       "layout": {
         "x": 12,
@@ -96,7 +96,7 @@
     },
     {
       "id": "b8fafe8e-50fb-446e-a27c-8d8d001cdc76",
-      "title": "已知估算費用 · USD",
+      "title": "已知預估費用 · USD",
       "pageId": "ea633937-fbe6-4c31-96c2-b3f9481d2f49",
       "layout": {
         "x": 18,
@@ -240,7 +240,7 @@
         "height": 3
       },
       "visualType": "markdownCard",
-      "markdownText": "**費用與用量分開顯示。** Native Estimated Cost 優先；已核准且符合條件的 Meter 才能備援估算。未定價用量保留，不以零元代替。候選價格不是已核准價格。",
+      "markdownText": "**費用與用量分開顯示。** Native Estimated Cost 優先；僅已核准且符合條件的 Meter 可作為備援估算。保留未定價用量，不以零元代替。候選價格不等於已核准價格。",
       "hideTitle": true,
       "visualOptions": {}
     },
@@ -255,7 +255,7 @@
         "height": 3
       },
       "visualType": "markdownCard",
-      "markdownText": "# 用量變化 · 比較相同長度時段\n北京時間 UTC+8 ｜ 最近七個完整日 vs 前七日 ｜ 今日／本小時截至刷新時刻，對比前期相同進度。\n本頁沿用 Tenant、Subscription、Model 篩選，不使用明細頁日期範圍。",
+      "markdownText": "# 用量變化 · 比較相同長度時段\n北京時間 UTC+8 ｜ 最近七個完整日 vs 前七日 ｜ 今日／本小時截至刷新時刻，與前期相同進度比較。\n本頁沿用 Tenant、Subscription、Model 篩選，不使用明細頁日期範圍。",
       "hideTitle": true,
       "visualOptions": {}
     },
@@ -484,7 +484,7 @@
     },
     {
       "id": "fafd6fee-9caf-4717-bc69-4f4050b358d7",
-      "title": "比較明細 · Token 與估算費用",
+      "title": "比較明細 · Token 與預估費用",
       "pageId": "aa38f24e-0626-456e-aced-c5bb13c2f765",
       "layout": {
         "x": 0,
@@ -611,7 +611,7 @@
         "height": 2
       },
       "visualType": "markdownCard",
-      "markdownText": "**比較已收到的觀測資料。** 無紀錄或欄位不全時保留空白；前期為零時百分比留空。費用比較要求該期觀測列皆可估價，避免將不完整成本視為總額。",
+      "markdownText": "**比較已收到的觀測資料。** 無紀錄或欄位不全時保留空白；前期為零時百分比留空。費用比較要求該期觀測列皆可估價，避免將不完整費用視為總額。",
       "hideTitle": true,
       "visualOptions": {}
     },
@@ -641,7 +641,7 @@
         "height": 5
       },
       "visualType": "markdownCard",
-      "markdownText": "### 匹配規則\n用量來源：FoundryUsageMinuteCostV1。候選 Meter 使用目前 Inventory 與已發布官方價格精確名稱候選匹配；未確認的版本、Context 或計價方式不會自動核准。",
+      "markdownText": "### 匹配規則\n用量來源：FoundryUsageMinuteCostV1。候選 Meter 使用目前 Inventory 與已發布官方價格進行精確名稱匹配；未確認的版本、Context 或計價方式不會自動核准。",
       "hideTitle": true,
       "visualOptions": {}
     },
@@ -731,7 +731,7 @@
         "height": 5
       },
       "visualType": "markdownCard",
-      "markdownText": "### 部署及覆蓋率\n價格由 FoundryPricingRefreshHistory 的 Published 批次控制。未匹配、版本不明或缺少 Context／Cache／模態拆分的用量仍顯示。新客戶部署需重新綁定 Eventhouse。",
+      "markdownText": "### 部署及覆蓋率\n價格由 FoundryPricingRefreshHistory 的 Published 批次控制。未匹配、版本不明或缺少 Context／Cache／模態拆分的用量仍會顯示。新客戶部署需重新綁定 Eventhouse。",
       "hideTitle": true,
       "visualOptions": {}
     },
@@ -746,7 +746,7 @@
         "height": 3
       },
       "visualType": "markdownCard",
-      "markdownText": "# Azure 模型價格表\n直接讀取 FoundryMonitoring 已發布 Retail Prices ｜ USD\n可篩選產品系列、原始 SKU、地區；保留原始計價單位和生效日。",
+      "markdownText": "# Azure 模型價格表\n直接讀取 FoundryMonitoring 已發布的 Retail Prices ｜ USD\n可篩選產品系列、原始 SKU、地區；保留原始計價單位和生效日。",
       "hideTitle": true,
       "visualOptions": {}
     },
@@ -784,7 +784,7 @@
         "height": 4
       },
       "visualType": "markdownCard",
-      "markdownText": "### 原始 Meter 與計價單位\n只有明確標為 Token 的 1K／1M Consumption Meter 才換算每百萬 Token；其他按原始單位展示。SKU 名稱不等同模型部署名稱。公開價不等於合約帳單。",
+      "markdownText": "### 原始 Meter 與計價單位\n只有明確標示為 Token 的 1K／1M Consumption Meter 才換算每百萬 Token 價格；其他依原始單位顯示。SKU 名稱不等同模型部署名稱。公開價格不等於合約帳單。",
       "hideTitle": true,
       "visualOptions": {}
     },
@@ -817,7 +817,7 @@
     {
       "kind": "string",
       "id": "0f78aa50-c0d5-469a-9c0b-f9c00b7e7ffa",
-      "displayName": "Tenant",
+      "displayName": "租戶",
       "description": "",
       "variableName": "_tenant",
       "selectionType": "array",
@@ -848,7 +848,7 @@
     {
       "kind": "string",
       "id": "38a53418-d0ae-419f-9d9b-8d583d56e5c2",
-      "displayName": "Subscription",
+      "displayName": "訂閱",
       "description": "",
       "variableName": "_subscription",
       "selectionType": "array",
@@ -880,7 +880,7 @@
     {
       "kind": "string",
       "id": "4f00ccb7-1731-46f5-9ea2-3eeea06fbaa8",
-      "displayName": "Model",
+      "displayName": "模型",
       "description": "",
       "variableName": "_model",
       "selectionType": "array",
@@ -913,7 +913,7 @@
       "kind": "duration",
       "id": "bca4368a-2de9-42af-833c-052259b0a7e4",
       "displayName": "明細時間範圍",
-      "description": "明細頁時間範圍；比較頁固定同長度時段。",
+      "description": "明細頁的時間範圍；比較頁固定使用相同長度的時段。",
       "beginVariableName": "_startTime",
       "endVariableName": "_endTime",
       "defaultValue": {

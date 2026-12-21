@@ -4,7 +4,7 @@ import argparse, re, subprocess, sys, json, xml.etree.ElementTree as ET
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 # Only these reviewed release files are allowed in the initial V1.0 package / staged tree.
-ALLOW=set('''README.md SECURITY.md .gitignore .githooks/pre-commit config.example.json deploy.py deploy.sh initialize.sh validate.sh schedule.sh foundry-lighthouse-setup-v4.2.sh db/DatabaseSchema.kql db/InitializeDatabase.kql db/ValidateData.kql db/commands.json templates/Dashboard.json templates/Foundry-KQL-Writer.json templates/Foundry-Resource-Discovery.json templates/Foundry-Metrics-Collector.json templates/Foundry-Pricing-Refresh.json docs/manual/README.md docs/manual/Pipeline-Manual-Settings.md docs/automatic/README.md docs/Security-Review.md assets/Manual-Deployment-Flow.svg assets/Manual-Deployment-Flow.mmd scripts/security-scan.py'''.split())
+ALLOW=set('''README.md README.zh-CN.md README.zh-TW.md SECURITY.md .gitignore .githooks/pre-commit config.example.json deploy.py deploy.sh initialize.sh validate.sh schedule.sh foundry-lighthouse-setup-v4.2.sh db/DatabaseSchema.kql db/InitializeDatabase.kql db/ValidateData.kql db/commands.json templates/Dashboard-EN.json templates/Dashboard.zh-CN.json templates/Dashboard.zh-TW.json templates/Foundry-KQL-Writer.json templates/Foundry-Resource-Discovery.json templates/Foundry-Metrics-Collector.json templates/Foundry-Pricing-Refresh.json docs/manual/README.md docs/manual/Pipeline-Manual-Settings.md docs/automatic/README.md docs/Security-Review.md assets/Manual-Deployment-Flow.svg assets/Manual-Deployment-Flow.mmd scripts/security-scan.py'''.split())
 PATTERNS={
  'private key':r'-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----',
  'JWT':r'\beyJ[A-Za-z0-9_-]{12,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b',
@@ -60,7 +60,7 @@ def main():
             for match in re.finditer(pattern,s):
                 issues.append((n,f'{label} at line {s.count(chr(10),0,match.start())+1}'))
         ids=PUBLIC_IDS.copy()
-        if n=='templates/Dashboard.json':
+        if n in {'templates/Dashboard-EN.json','templates/Dashboard.zh-CN.json','templates/Dashboard.zh-TW.json'}:
             d=json.loads(s);ids|=dashboard_ids(d)
             for ds in d['dataSources']:
                 if ds.get('clusterUri')!='{{QUERY_URI}}' or ds.get('database')!='{{DATABASE_NAME}}':issues.append((n,'non-placeholder dashboard data source'))

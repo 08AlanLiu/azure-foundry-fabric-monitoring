@@ -9,7 +9,16 @@ ROOT=Path(__file__).resolve().parent
 os.umask(0o077)  # customer config-derived outputs are private by default
 FABRIC='https://api.fabric.microsoft.com'
 NAMES=['Foundry-KQL-Writer','Foundry-Resource-Discovery','Foundry-Metrics-Collector','Foundry-Pricing-Refresh']
-DASH='Foundry Usage & Cost Monitoring'
+# Select the dashboard language used for automatic deployment.
+DASHBOARD_TEMPLATE='Dashboard-EN.json'
+DASHBOARD_NAMES={
+    'Dashboard-EN.json':'Foundry Usage & Cost Monitoring',
+    'Dashboard.zh-CN.json':'Foundry 用量与费用监控',
+    'Dashboard.zh-TW.json':'Foundry 用量與費用監控',
+}
+if DASHBOARD_TEMPLATE not in DASHBOARD_NAMES:raise RuntimeError('Unsupported Dashboard template: '+DASHBOARD_TEMPLATE)
+DASHBOARD_TEMPLATES=tuple(DASHBOARD_NAMES)
+DASH=DASHBOARD_NAMES[DASHBOARD_TEMPLATE]
 EXPECTED_TABLES=['FoundryCollectionRaw','FoundryResourceInventory','FoundryModelPricing','FoundryRetailPricingRaw','FoundryPricingRefreshHistory','FoundryModelMeterMapping']
 READONLY={'GET'}
 class NoRedirect(HTTPRedirectHandler):
@@ -112,20 +121,26 @@ def offline_check():
                 for k in ('activities','ifTrueActivities','ifFalseActivities'):
                     if k in a.get('typeProperties',{}):check_activities(a['typeProperties'][k])
         check_activities(p['properties']['activities']); print(n,'OK')
-    d=render(load(ROOT/'templates'/'Dashboard.json'),vals)
-    q={q['id'] for q in d['queries']};pages={p['id'] for p in d['pages']};ds={s['id'] for s in d['dataSources']}
-    variables=set()
-    for p in d['parameters']:
-        variables.update(p[k] for k in ('variableName','beginVariableName','endVariableName') if k in p)
-        if p.get('dataSource',{}).get('kind')=='query':assert p['dataSource']['queryRef']['queryId'] in q
-    for t in d['tiles']:
-        assert t['pageId'] in pages
-        if 'queryRef' in t:assert t['queryRef']['queryId'] in q
-    for x in d['queries']:
-        assert x['dataSource']['dataSourceId'] in ds and set(x.get('usedVariables',[]))<=variables
-    cmds=load(ROOT/'db'/'commands.json'); assert len(cmds)==35 and len(d['tiles'])==29
+    dashboard_counts=None
+    for template in DASHBOARD_TEMPLATES:
+        d=render(load(ROOT/'templates'/template),vals)
+        q={q['id'] for q in d['queries']};pages={p['id'] for p in d['pages']};ds={s['id'] for s in d['dataSources']}
+        variables=set()
+        for p in d['parameters']:
+            variables.update(p[k] for k in ('variableName','beginVariableName','endVariableName') if k in p)
+            if p.get('dataSource',{}).get('kind')=='query':assert p['dataSource']['queryRef']['queryId'] in q
+        for t in d['tiles']:
+            assert t['pageId'] in pages
+            if 'queryRef' in t:assert t['queryRef']['queryId'] in q
+        for x in d['queries']:
+            assert x['dataSource']['dataSourceId'] in ds and set(x.get('usedVariables',[]))<=variables
+        counts=(len(d['pages']),len(d['tiles']))
+        if dashboard_counts is not None:assert counts==dashboard_counts
+        dashboard_counts=counts
+        print(template,'OK')
+    cmds=load(ROOT/'db'/'commands.json'); assert len(cmds)==35 and dashboard_counts[1]==29
     assert set(re.findall(r'\.create-merge table (\w+)', '\n'.join(cmds)))==set(EXPECTED_TABLES)
-    print(f'Offline checks OK: 4 pipelines, {len(cmds)} schema commands, {len(d["pages"])} pages, {len(d["tiles"])} tiles. No cloud calls.')
+    print(f'Offline checks OK: 4 pipelines, {len(cmds)} schema commands, {dashboard_counts[0]} pages, {dashboard_counts[1]} tiles per dashboard. No cloud calls.')
 
 def connections(client,cfg):
     allc=client.paged('/v1/connections'); result={}
@@ -258,7 +273,7 @@ def main():
             if name!=NAMES[0]:values['WRITER_ID']=state['items']['DataPipeline:'+NAMES[0]]
             content=render(load(ROOT/'templates'/f'{name}.json'),values);dump(rendered/f'{name}.json',content)
             ensure('DataPipeline',name,'dataPipelines',{'displayName':name,'definition':{'parts':[part('pipeline-content.json',content)]}})
-        dashboard=render(load(ROOT/'templates'/'Dashboard.json'),values);dump(rendered/'Dashboard.json',dashboard)
+        dashboard=render(load(ROOT/'templates'/DASHBOARD_TEMPLATE),values);dump(rendered/DASHBOARD_TEMPLATE,dashboard)
         ensure('KQLDashboard',DASH,'kqlDashboards',{'displayName':DASH,'definition':{'format':'JSON','parts':[part('RealTimeDashboard.json',dashboard)]}})
         print('Deployment definitions created. No schedules or jobs started. Inspect KQL linked-service and Dashboard source in UI, then run validate and initialize.');return
     for typ,name in specs:
